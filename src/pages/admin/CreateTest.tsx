@@ -403,6 +403,10 @@ export default function CreateTest() {
       <div className="space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between">
+          <Button variant="outline" size="icon" onClick={() => navigate(-1)} className="shrink-0">
+            <ArrowLeft className="h-4 w-4" />
+          </Button>
+
           <div>
             <h1 className="text-3xl font-bold">Create New Test</h1>
             <p className="text-muted-foreground">Simple MCQ test creation</p>

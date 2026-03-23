@@ -1225,6 +1225,7 @@ CREATE TABLE co_admin_timetable_batches (
 - A consistent Back button is present on all non-root pages and sub-pages across the entire application
 - The Back button allows users to navigate to the immediately preceding page or the relevant parent section without relying on the browser's native back button
 - Back button behavior is defined per page context to ensure predictable and intuitive navigation
+- **The Back button must be implemented and rendered on every applicable page; absence of the Back button on any non-root page is treated as a critical bug**
 
 ### 23.2 Back Button Design and Placement
 - Position: top-left of the page content area, above the main page title
@@ -1232,6 +1233,7 @@ CREATE TABLE co_admin_timetable_batches (
 - Visible on both desktop and mobile layouts
 - Consistent styling across all pages; inherits active theme colors
 - On mobile: Back button remains accessible and does not overlap other UI elements
+- **The Back button component must be included in the rendered DOM for every non-root page; it must not be conditionally hidden or omitted due to missing implementation**
 
 ### 23.3 Back Button Behavior Per Page Context
 
@@ -1267,14 +1269,74 @@ CREATE TABLE co_admin_timetable_batches (
   - Live Class interface (teacher or student currently in a live session)
   - Any form page with unsaved changes (e.g., Create Mock Test, Edit Co-Admin, Timetable Entry Form)
 
-### 23.4 Back Button — Acceptance Criteria
-- Back button is visible on all non-root pages and sub-pages across all modules
+### 23.4 Back Button Implementation Requirements
+
+- A shared BackButton component must be created and used consistently across all applicable pages
+- The BackButton component accepts the following props:
+  - destination: explicit target route (optional; if omitted, uses navigation stack history)
+  - requiresConfirmation: boolean (default false); when true, shows confirmation dialog before navigating
+  - confirmationMessage: string (optional; overrides default confirmation message)
+- The BackButton component must be imported and rendered at the top of every non-root page component
+- Pages that previously lacked a Back button must have the BackButton component added as part of this implementation
+- The Back button must be visible immediately on page load; it must not appear only after user interaction or data fetch completion
+- On mobile viewports, the Back button must be rendered in a touch-friendly size (minimum 44x44px tap target)
+
+### 23.5 Complete Page Coverage (Back Button Required)
+
+The following is a non-exhaustive list of pages that must include the Back button. All non-root pages not listed here are also required to include the Back button:
+
+**Mock Test Module:**
+- Mock Test List page (Back → Dashboard)
+- Mock Test Create/Edit page (Back → Mock Test List; confirmation if unsaved changes)
+- Mock Test Attempt page (Back → Mock Test List; confirmation dialog always shown)
+- Mock Test Result page (Back → Mock Test List or Dashboard)
+- Answer Review page (Back → Result page)
+- Per-Test Analytics page (Back → Mock Test Management Dashboard)
+- Student Detail View — Admin/Teacher (Back → Per-Test Analytics page)
+
+**Live Class Module:**
+- Teacher Live Class Interface (Back → confirmation dialog → Teacher Control Panel)
+- Student Live Class Interface (Back → confirmation dialog → Student Dashboard)
+- Recording Player page (Back → Recorded Classes List)
+- Class Summary page after ending live class (Back → Teacher Control Panel)
+- Attendance Report page (Back → Teacher Control Panel)
+
+**Teacher Control Panel Sub-Pages:**
+- All sub-pages within the Teacher Control Panel (Back → Teacher Control Panel main view)
+
+**Timetable Module:**
+- Timetable Builder main view (Back → Dashboard)
+- Timetable Entry Form (Back → Timetable Builder; confirmation if unsaved changes)
+- Student Timetable View (Back → Student Dashboard)
+- Admin Timetable View (Back → Admin Panel)
+
+**User Management Module:**
+- Co-Admin Edit Form (Back → Co-Admin List; confirmation if unsaved changes)
+- Student Edit Form (Back → Student List; confirmation if unsaved changes)
+- Co-Admin Detail View (Back → Co-Admin List)
+- Student Detail View (Back → Student List)
+
+**HR Module:**
+- All HR sub-pages (Back → HR Dashboard)
+- HR Dashboard (Back → Main Dashboard)
+
+**Notification Module:**
+- Notification History page (Back → Previous page)
+
+**Module Control:**
+- Module Control Panel (Back → Admin Settings or Dashboard)
+
+### 23.6 Back Button — Acceptance Criteria
+- Back button is visible on all non-root pages and sub-pages across all modules immediately on page load
 - Back button is positioned at the top-left of the page with a left-arrow icon and Back label
+- Back button renders correctly and is not missing on any page listed in Section 23.5
 - Clicking Back on standard pages navigates to the immediately preceding page in the navigation stack
 - Clicking Back on module entry pages navigates to the main dashboard
 - Clicking Back on pages with active sessions or unsaved changes shows a confirmation dialog before navigating
 - Confirmation dialog options (Confirm and Cancel) function correctly
 - Back button is visible and functional on both desktop and mobile layouts
+- Back button tap target on mobile is at minimum 44x44px
+- Shared BackButton component is used consistently; no page implements its own ad-hoc back navigation independently
 
 ---
 
@@ -1387,7 +1449,7 @@ CREATE INDEX idx_module_settings_enabled ON module_settings(is_enabled);
 - Live class Go Live fix integrated without affecting any existing module
 - Timetable Builder integrated without affecting any existing module
 - Hindi typing (keyboard-based Devanagari input) integrated without affecting any existing module
-- Global Back Button system integrated across all modules and pages without affecting any existing module
+- Global Back Button system integrated across all modules and pages without affecting any existing module; Back button must be present and functional on every non-root page with no exceptions
 
 ---
 
@@ -1471,6 +1533,8 @@ trikol-academy/
 │   │   │   ├── auth/
 │   │   │   ├── common/
 │   │   │   │   └── BackButton/
+│   │   │   │       ├── BackButton.jsx
+│   │   │   │       └── BackButton.css
 │   │   │   ├── hindi-input/
 │   │   │   │   ├── HindiTypingToggle/
 │   │   │   │   ├── TransliterationEngine/
@@ -1700,13 +1764,16 @@ trikol-academy/
 - All module-related API endpoints respect the enabled state; requests to disabled module endpoints return a structured error response
 
 **Back Button:**
-- Back button is visible on all non-root pages and sub-pages across all modules
+- Back button is visible on all non-root pages and sub-pages across all modules immediately on page load
 - Back button is positioned at the top-left of the page with a left-arrow icon and Back label
+- Back button is not missing on any page; absence of Back button on any non-root page is treated as a critical bug
+- Shared BackButton component is used consistently across all pages; no ad-hoc implementations
 - Clicking Back on standard pages navigates to the immediately preceding page in the navigation stack
 - Clicking Back on module entry pages navigates to the main dashboard
 - Clicking Back on pages with active sessions or unsaved changes shows a confirmation dialog before navigating
 - Confirmation dialog options (Confirm and Cancel) function correctly
 - Back button is visible and functional on both desktop and mobile layouts
+- Back button tap target on mobile is at minimum 44x44px
 - Back button is present and functional on the following pages (non-exhaustive):
   - Mock Test Attempt page
   - Mock Test Result page

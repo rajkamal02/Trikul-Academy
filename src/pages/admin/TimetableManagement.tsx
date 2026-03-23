@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { Badge } from '@/components/ui/badge';
+
 import { AdminLayout } from '@/components/layouts/AdminLayout';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';

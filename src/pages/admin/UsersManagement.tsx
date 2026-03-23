@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AdminLayout } from '@/components/layouts/AdminLayout';
+import { useNavigate } from 'react-router-dom';
+
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -24,7 +26,7 @@ import type { Profile, CoAdminPermissions } from '@/types/types';
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { Plus, Edit, Shield, Trash2 } from 'lucide-react';
+import { Plus, Edit, Shield, Trash2, ArrowLeft } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 
 export default function UsersManagement() {
@@ -38,6 +40,7 @@ export default function UsersManagement() {
   const { toast } = useToast();
   const { t } = useLanguage();
   const { profile: currentUser } = useAuth();
+  const navigate = useNavigate();
 
   const [coAdminFormData, setCoAdminFormData] = useState({
     username: '',
@@ -301,9 +304,14 @@ export default function UsersManagement() {
   return (
     <AdminLayout>
       <div className="space-y-6">
-        <div>
-          <h1 className="text-3xl font-bold">{t('users.title')}</h1>
-          <p className="text-muted-foreground">Manage students and co-administrators</p>
+        <div className="flex items-center gap-4">
+          <Button variant="outline" size="icon" onClick={() => navigate(-1)} className="shrink-0">
+            <ArrowLeft className="h-4 w-4" />
+          </Button>
+          <div>
+            <h1 className="text-3xl font-bold">{t('users.title')}</h1>
+            <p className="text-muted-foreground">Manage students and co-administrators</p>
+          </div>
         </div>
 
         <Tabs defaultValue="students" className="space-y-4">

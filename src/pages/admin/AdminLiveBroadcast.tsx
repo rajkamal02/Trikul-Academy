@@ -18,7 +18,7 @@ import { useToast } from '@/hooks/use-toast';
 export default function AdminLiveBroadcast() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   const [liveClass, setLiveClass] = useState<any>(null);
   const [isChatEnabled, setIsChatEnabled] = useState(true);
   const [loading, setLoading] = useState(true);
@@ -107,7 +107,7 @@ export default function AdminLiveBroadcast() {
                 </div>
                 <div className="flex items-center gap-1.5 text-sm font-bold text-muted-foreground bg-muted/50 px-2 py-1 rounded-md">
                   <Info className="w-4 h-4" />
-                  <span>Teacher: {user?.username || 'Admin'}</span>
+                  <span>Teacher: {profile?.username || 'Admin'}</span>
                 </div>
               </div>
             </div>

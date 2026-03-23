@@ -2,6 +2,9 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { AdminLayout } from '@/components/layouts/AdminLayout';
+import { StudentLayout } from '@/components/layouts/StudentLayout';
+
 import { 
   Users, 
   Calendar, 
@@ -84,23 +87,33 @@ export default function HRDashboard() {
     }
   };
 
+  const Layout = isAdmin || profile?.role === 'co-admin' ? AdminLayout : StudentLayout;
+
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center h-96 gap-4">
-        <RefreshCw className="h-10 w-10 animate-spin text-primary" />
-        <p className="text-muted-foreground animate-pulse font-medium">Initializing Enterprise Payroll System...</p>
-      </div>
+      <Layout>
+        <div className="flex flex-col items-center justify-center h-96 gap-4">
+          <RefreshCw className="h-10 w-10 animate-spin text-primary" />
+          <p className="text-muted-foreground animate-pulse font-medium">Initializing Enterprise Payroll System...</p>
+        </div>
+      </Layout>
     );
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Enterprise HR & Payroll</h1>
-          <p className="text-muted-foreground">Comprehensive human resource management and automated payroll engine.</p>
+    <Layout>
+      <div className="space-y-6">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+          <div className="flex items-center gap-4">
+            <Button variant="outline" size="icon" onClick={() => navigate(-1)} className="shrink-0">
+              <ArrowLeft className="h-4 w-4" />
+            </Button>
+            <div>
+              <h1 className="text-3xl font-bold tracking-tight">Enterprise HR & Payroll</h1>
+              <p className="text-muted-foreground">Comprehensive human resource management and automated payroll engine.</p>
+            </div>
+          </div>
         </div>
-      </div>
 
       {isAdmin ? (
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
@@ -295,5 +308,6 @@ export default function HRDashboard() {
         </div>
       )}
     </div>
+    </Layout>
   );
 }

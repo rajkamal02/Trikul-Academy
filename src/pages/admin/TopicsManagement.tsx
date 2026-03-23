@@ -12,7 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { VoiceInput } from '@/components/ui/voice-input';
 import { getTopicsByChapter, createTopic, updateTopic, deleteTopic, getChapter, createVideo, createPDF, getVideosByTopic, getPDFsByTopic, deleteVideo, deletePDF } from '@/db/api';
 import type { Chapter, Topic, Video, PDF } from '@/types/types';
-import { Plus, Edit, Trash2, ArrowLeft, Video as VideoIcon, FileText, Upload } from 'lucide-react';
+import { Plus, Edit, Trash2, ArrowLeft, Video as VideoIcon, FileText, Upload, Languages, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/db/supabase';
 import { Progress } from '@/components/ui/progress';
@@ -362,6 +362,10 @@ export default function TopicsManagement() {
     <AdminLayout>
       <div className="space-y-6">
         <div className="flex items-center gap-4">
+          <Button variant="outline" size="icon" onClick={() => navigate(-1)} className="shrink-0">
+            <ArrowLeft className="h-4 w-4" />
+          </Button>
+
           <div className="flex-1">
             <h1 className="text-3xl font-bold">{chapter?.title} - Topics</h1>
             <p className="text-muted-foreground">Manage topics and their content</p>

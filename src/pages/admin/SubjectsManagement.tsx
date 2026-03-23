@@ -10,7 +10,7 @@ import { Switch } from '@/components/ui/switch';
 import { VoiceInput } from '@/components/ui/voice-input';
 import { getAllSubjects, createSubject, updateSubject, deleteSubject, getChaptersBySubject } from '@/db/api';
 import type { Subject } from '@/types/types';
-import { Plus, Edit, Trash2, Eye, FolderOpen, Languages, Loader2 } from 'lucide-react';
+import { Plus, Edit, Trash2, Eye, FolderOpen, Languages, Loader2, ArrowLeft } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useNavigate } from 'react-router-dom';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
@@ -186,6 +186,10 @@ export default function SubjectsManagement() {
     <AdminLayout>
       <div className="space-y-6">
         <div className="flex items-center justify-between">
+          <Button variant="outline" size="icon" onClick={() => navigate(-1)} className="shrink-0">
+            <ArrowLeft className="h-4 w-4" />
+          </Button>
+
           <div>
             <h1 className="text-3xl font-bold">Subjects Management</h1>
             <p className="text-muted-foreground">Manage your course subjects</p>
