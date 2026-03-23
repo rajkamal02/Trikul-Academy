@@ -1531,6 +1531,104 @@ export async function createBatch(batch: Omit<ClassBatch, 'id' | 'created_at' | 
   }
   return data;
 }
+export async function updateBatch(id: string, batch: Partial<ClassBatch>): Promise<boolean> {
+  const { error } = await supabase
+    .from('class_batches')
+    .update(batch)
+    .eq('id', id);
+
+  if (error) {
+    console.error('Error updating batch:', error);
+    return false;
+  }
+  return true;
+}
+
+export async function deleteBatch(id: string): Promise<boolean> {
+  const { error } = await supabase
+    .from('class_batches')
+    .delete()
+    .eq('id', id);
+
+  if (error) {
+    console.error('Error deleting batch:', error);
+    return false;
+  }
+  return true;
+}
+
+export async function addStudentToBatch(batchId: string, studentId: string): Promise<boolean> {
+  const { error } = await supabase
+    .from('batch_students')
+    .insert({ batch_id: batchId, student_id: studentId });
+
+  if (error) {
+    console.error('Error adding student to batch:', error);
+    return false;
+  }
+  return true;
+}
+
+export async function removeStudentFromBatch(batchId: string, studentId: string): Promise<boolean> {
+  const { error } = await supabase
+    .from('batch_students')
+    .delete()
+    .eq('batch_id', batchId)
+    .eq('student_id', studentId);
+
+  if (error) {
+    console.error('Error removing student from batch:', error);
+    return false;
+  }
+  return true;
+}
+
+export async function getStudentsByBatch(batchId: string): Promise<Profile[]> {
+  const { data, error } = await supabase
+    .from('batch_students')
+    .select('profiles(*)')
+    .eq('batch_id', batchId);
+
+  if (error) {
+    console.error('Error fetching batch students:', error);
+    return [];
+  }
+  return data.map((d: any) => d.profiles).filter(Boolean);
+}
+
+export async function getStudentBatches(studentId: string): Promise<(ClassBatch & { has_paid?: boolean })[]> {
+  const { data, error } = await supabase
+    .from('batch_students')
+    .select(`
+      batch_id,
+      class_batches(*)
+    `)
+    .eq('student_id', studentId);
+
+  if (error) {
+    console.error('Error fetching student batches:', error);
+    return [];
+  }
+
+  const batches = data.map((d: any) => d.class_batches).filter(Boolean);
+  
+  // Check payment for each batch
+  const batchesWithPayment = await Promise.all(batches.map(async (batch) => {
+    if (!batch.is_paid) return { ...batch, has_paid: true };
+    
+    const { data: payment } = await supabase
+      .from('batch_payments')
+      .select('id')
+      .eq('batch_id', batch.id)
+      .eq('student_id', studentId)
+      .maybeSingle();
+    
+    return { ...batch, has_paid: !!payment };
+  }));
+
+  return batchesWithPayment;
+}
+
 
 // Timetable APIs
 export async function getTimetable(): Promise<any[]> {
@@ -3060,49 +3158,124 @@ export async function assignStudentsToLiveClass(
   return true;
 }
 
+export async function purchaseLiveClass(liveClassId: string, userId: string, paymentId: string = 'MOCK_PAYMENT'): Promise<boolean> {
+  const { error } = await supabase
+    .from('live_class_assignments')
+    .upsert({
+      live_class_id: liveClassId,
+      student_id: userId,
+      has_paid: true,
+      payment_id: paymentId,
+    });
+
+  if (error) {
+    console.error('Error purchasing live class:', error);
+    return false;
+  }
+  return true;
+}
+
+export async function purchaseBatch(batchId: string, userId: string, amount: number, paymentId: string = 'MOCK_PAYMENT'): Promise<boolean> {
+  const { error } = await supabase
+    .from('batch_payments')
+    .upsert({
+      batch_id: batchId,
+      student_id: userId,
+      amount_paid: amount,
+      payment_id: paymentId,
+    });
+
+  if (error) {
+    console.error('Error purchasing batch:', error);
+    return false;
+  }
+  return true;
+}
+
 export async function checkLiveClassAccess(
   liveClassId: string,
   userId: string
 ): Promise<{ hasAccess: boolean; hasPaid: boolean }> {
-  const { data: liveClass } = await supabase
+  const { data: liveClass, error: classError } = await supabase
     .from('live_video_classes')
-    .select('assigned_to_all, is_paid')
+    .select('assigned_to_all, is_paid, batch_id')
     .eq('id', liveClassId)
     .maybeSingle();
 
-  if (!liveClass) {
+  if (!liveClass || classError) {
     return { hasAccess: false, hasPaid: false };
   }
 
-  if (liveClass.assigned_to_all) {
-    if (!liveClass.is_paid) {
-      return { hasAccess: true, hasPaid: true };
-    }
+  let hasAccess = false;
+  let hasPaid = false;
 
-    const { data: assignment } = await supabase
-      .from('live_class_assignments')
-      .select('has_paid')
-      .eq('live_class_id', liveClassId)
+  // Check Batch Access if assigned to a batch
+  if (liveClass.batch_id) {
+    const { data: batchMembership } = await supabase
+      .from('batch_students')
+      .select('batch_id')
+      .eq('batch_id', liveClass.batch_id)
       .eq('student_id', userId)
       .maybeSingle();
-
-    return {
-      hasAccess: true,
-      hasPaid: assignment?.has_paid || false,
-    };
+    
+    if (batchMembership) {
+      hasAccess = true;
+      
+      // Check if the batch itself is paid
+      const { data: batchInfo } = await supabase
+        .from('class_batches')
+        .select('is_paid')
+        .eq('id', liveClass.batch_id)
+        .maybeSingle();
+      
+      if (batchInfo?.is_paid) {
+        const { data: batchPayment } = await supabase
+          .from('batch_payments')
+          .select('id')
+          .eq('batch_id', liveClass.batch_id)
+          .eq('student_id', userId)
+          .maybeSingle();
+        
+        if (!batchPayment) {
+          hasPaid = false; // Must pay for batch
+        } else {
+          hasPaid = true;
+        }
+      } else {
+        hasPaid = true; // Batch is free
+      }
+    }
+  } else if (liveClass.assigned_to_all) {
+    hasAccess = true;
+    hasPaid = true; // Global classes are usually free unless is_paid is true
   }
 
-  const { data: assignment } = await supabase
+  // Override/Refine with specific class assignment/payment
+  const { data: classAssignment } = await supabase
     .from('live_class_assignments')
     .select('has_paid')
     .eq('live_class_id', liveClassId)
     .eq('student_id', userId)
     .maybeSingle();
 
-  return {
-    hasAccess: !!assignment,
-    hasPaid: assignment?.has_paid || false,
-  };
+  if (classAssignment) {
+    hasAccess = true;
+    if (classAssignment.has_paid) {
+      hasPaid = true;
+    }
+  }
+
+  // Final check: if the class itself is specifically marked as paid
+  if (liveClass.is_paid && !hasPaid) {
+    // If it's a paid class, and we don't have a record of payment yet
+    if (classAssignment?.has_paid) {
+      hasPaid = true;
+    } else {
+      hasPaid = false;
+    }
+  }
+
+  return { hasAccess, hasPaid };
 }
 
 // Live Class Comments

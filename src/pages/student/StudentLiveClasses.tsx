@@ -14,6 +14,7 @@ import {
   getLiveClassComments,
   createLiveClassComment,
   deleteLiveClassComment,
+  purchaseLiveClass,
 } from '@/db/api';
 import type { LiveVideoClassCategory, LiveVideoClassWithCategory, LiveClassComment } from '@/types/types';
 import { useAuth } from '@/contexts/AuthContext';
@@ -123,6 +124,30 @@ export default function StudentLiveClasses() {
       setComments([...comments, comment]);
       setNewComment('');
       toast({ title: 'Success', description: 'Comment posted' });
+    }
+  };
+
+  const handlePurchase = async (liveClass: LiveVideoClassWithCategory) => {
+    if (!profile) return;
+    
+    setLoading(true);
+    const success = await purchaseLiveClass(liveClass.id, profile.id);
+    if (success) {
+      toast({ title: 'Success', description: 'Access granted!' });
+      await loadTopicAndClassData(); // Reload all to update has_paid status
+    }
+    setLoading(false);
+  };
+
+  const loadTopicAndClassData = async () => {
+    await loadData();
+    if (selectedClass) {
+      const updatedClassData = await getAllLiveClasses();
+      const updatedClass = updatedClassData.find(c => c.id === selectedClass.id);
+      if (updatedClass) {
+        const access = await checkLiveClassAccess(updatedClass.id, profile?.id || '');
+        setSelectedClass({ ...updatedClass, ...access });
+      }
     }
   };
 
@@ -273,7 +298,7 @@ export default function StudentLiveClasses() {
                         Price: ₹{selectedClass.price}
                       </p>
                     )}
-                    <Button className="mt-4">Purchase Access</Button>
+                    <Button className="mt-4" onClick={() => handlePurchase(selectedClass)}>Purchase Access</Button>
                   </div>
                 </div>
               )}

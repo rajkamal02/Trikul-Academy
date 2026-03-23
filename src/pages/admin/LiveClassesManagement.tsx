@@ -264,8 +264,15 @@ export default function LiveClassesManagement() {
     }
     
     try {
+      // Data normalization for batch_id and assigned_to_all
+      const normalizedBatchId = classForm.batch_id === 'null' || !classForm.batch_id ? null : classForm.batch_id;
+      const normalizedTeacherId = classForm.teacher_id === 'null' || !classForm.teacher_id ? user?.id : classForm.teacher_id;
+      
       const classData = {
         ...classForm,
+        batch_id: normalizedBatchId,
+        teacher_id: normalizedTeacherId,
+        assigned_to_all: normalizedBatchId ? false : classForm.assigned_to_all,
         scheduled_at: classForm.scheduled_at || null,
         started_at: null,
         ended_at: null,

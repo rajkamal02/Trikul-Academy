@@ -283,8 +283,19 @@ export interface ClassBatch {
   description?: string | null;
   created_by?: string | null;
   is_active: boolean;
+  is_paid: boolean;
+  price: number;
   created_at: string;
   updated_at: string;
+}
+
+export interface BatchPayment {
+  id: string;
+  batch_id: string;
+  student_id: string;
+  amount_paid: number;
+  payment_id: string | null;
+  paid_at: string;
 }
 
 export interface BatchStudent {

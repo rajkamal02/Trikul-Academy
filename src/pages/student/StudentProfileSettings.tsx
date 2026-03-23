@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { StudentLayout } from '@/components/layouts/StudentLayout';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -6,18 +7,23 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
-import { Upload, Trash2, User, Save, Loader2 } from 'lucide-react';
-import { uploadProfileAvatar, deleteProfileAvatar } from '@/db/api';
+import { Upload, Trash2, User, Save, Loader2, Users, CreditCard, Lock, CheckCircle2, ArrowLeft } from 'lucide-react';
+import { uploadProfileAvatar, deleteProfileAvatar, getStudentBatches, purchaseBatch } from '@/db/api';
 import { supabase } from '@/db/supabase';
+import type { ClassBatch } from '@/types/types';
 
 export default function StudentProfileSettings() {
+  const navigate = useNavigate();
   const { profile, refreshProfile } = useAuth();
   const { toast } = useToast();
   const [uploading, setUploading] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [batches, setBatches] = useState<(ClassBatch & { has_paid?: boolean })[]>([]);
+  const [batchesLoading, setBatchesLoading] = useState(true);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [formData, setFormData] = useState({
@@ -37,8 +43,29 @@ export default function StudentProfileSettings() {
         dob: profile.dob || '',
         address: profile.address || '',
       });
+      loadBatches();
     }
   }, [profile]);
+
+  const loadBatches = async () => {
+    if (!profile) return;
+    setBatchesLoading(true);
+    const data = await getStudentBatches(profile.id);
+    setBatches(data);
+    setBatchesLoading(false);
+  };
+
+  const handlePayBatch = async (batch: ClassBatch) => {
+    if (!profile) return;
+    
+    setBatchesLoading(true);
+    const success = await purchaseBatch(batch.id, profile.id, batch.price);
+    if (success) {
+      toast({ title: 'Success', description: `Payment for ${batch.name} successful!` });
+      await loadBatches();
+    }
+    setBatchesLoading(false);
+  };
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -332,6 +359,83 @@ export default function StudentProfileSettings() {
               </div>
             </CardContent>
           </Card>
+
+          {/* My Batches */}
+          <Card className="md:col-span-2 mt-6">
+            <CardHeader className="bg-primary/5 border-b">
+              <CardTitle className="flex items-center gap-2 text-primary">
+                <Users className="h-5 w-5" />
+                My Enrolled Batches
+              </CardTitle>
+              <CardDescription>Courses and batches you are assigned to</CardDescription>
+            </CardHeader>
+            <CardContent className="pt-6">
+              {batchesLoading ? (
+                <div className="flex justify-center p-8"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
+              ) : batches.length === 0 ? (
+                <div className="text-center py-12 bg-muted/20 rounded-xl border border-dashed">
+                   <Users className="mx-auto h-12 w-12 text-muted-foreground opacity-20 mb-4" />
+                   <p className="text-muted-foreground font-medium">You are not enrolled in any batch yet.</p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {batches.map(batch => (
+                    <Card key={batch.id} className={`relative overflow-hidden border-2 transition-all ${batch.has_paid ? 'border-primary/10 shadow-sm' : 'border-amber-100 shadow-md'}`}>
+                      <CardContent className="pt-6 space-y-4">
+                        <div className="flex justify-between items-start">
+                          <div>
+                            <h3 className="font-bold text-lg leading-tight">{batch.name}</h3>
+                            <p className="text-xs text-muted-foreground line-clamp-2 mt-1 min-h-[2rem]">{batch.description || 'No description provided'}</p>
+                          </div>
+                          {!batch.is_active && (
+                             <Badge variant="secondary">Inactive</Badge>
+                          )}
+                        </div>
+
+                        <div className="flex items-center justify-between pt-2 border-t border-dashed">
+                          {batch.is_paid ? (
+                            <div className="flex flex-col">
+                              <span className="text-[10px] uppercase font-bold text-muted-foreground tracking-widest">Investment</span>
+                              <span className="font-black text-xl text-primary">₹{batch.price}</span>
+                            </div>
+                          ) : (
+                            <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200 font-bold">Free Batch</Badge>
+                          )}
+
+                          {batch.has_paid ? (
+                            <div className="flex items-center gap-1 text-green-600 font-bold text-sm bg-green-50 px-2 py-1 rounded-full border border-green-100">
+                              <CheckCircle2 className="h-4 w-4" />
+                              Active
+                            </div>
+                          ) : (
+                            <div className="flex items-center gap-1 text-amber-600 font-bold text-sm bg-amber-50 px-2 py-1 rounded-full border border-amber-100">
+                              <Lock className="h-4 w-4" />
+                              Locked
+                            </div>
+                          )}
+                        </div>
+
+                        {batch.is_paid && !batch.has_paid && (
+                           <Button className="w-full gap-2 font-black uppercase tracking-tighter shadow-lg shadow-primary/20" onClick={() => handlePayBatch(batch)}>
+                             <CreditCard className="h-4 w-4" />
+                             Unlock Now
+                           </Button>
+                        )}
+                        
+                        {batch.has_paid && (
+                           <Button variant="outline" className="w-full font-bold border-primary/20 hover:bg-primary/5 group" onClick={() => navigate('/student/live-classes')}>
+                             Go to Classes
+                             <ArrowLeft className="h-4 w-4 ml-2 rotate-180 group-hover:translate-x-1 transition-transform" />
+                           </Button>
+                        )}
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
         </div>
       </div>
     </StudentLayout>
