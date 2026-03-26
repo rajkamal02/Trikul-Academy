@@ -1,0 +1,1 @@
+ALTER TABLE mock_test_questions RENAME COLUMN correct_option TO correct_answer;

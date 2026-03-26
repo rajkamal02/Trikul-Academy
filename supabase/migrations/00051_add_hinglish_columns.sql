@@ -1,0 +1,4 @@
+ALTER TABLE subjects ADD COLUMN IF NOT EXISTS title_hinglish text, ADD COLUMN IF NOT EXISTS description_hi text, ADD COLUMN IF NOT EXISTS description_en text, ADD COLUMN IF NOT EXISTS description_hinglish text;
+ALTER TABLE chapters ADD COLUMN IF NOT EXISTS title_hinglish text, ADD COLUMN IF NOT EXISTS description_hi text, ADD COLUMN IF NOT EXISTS description_en text, ADD COLUMN IF NOT EXISTS description_hinglish text;
+ALTER TABLE topics ADD COLUMN IF NOT EXISTS title_hinglish text, ADD COLUMN IF NOT EXISTS description_hi text, ADD COLUMN IF NOT EXISTS description_en text, ADD COLUMN IF NOT EXISTS description_hinglish text;
+ALTER TABLE videos ADD COLUMN IF NOT EXISTS title_hinglish text, ADD COLUMN IF NOT EXISTS description_hi text, ADD COLUMN IF NOT EXISTS description_en text, ADD COLUMN IF NOT EXISTS description_hinglish text;

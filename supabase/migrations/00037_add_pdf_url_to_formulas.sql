@@ -1,0 +1,1 @@
+alter table formulas add column pdf_url text;

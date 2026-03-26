@@ -1,0 +1,149 @@
+# 📘 FEATURES_CORRECTION.TXT
+
+**Trikul Academy Management System – Complete Feature Guide & Debug Manual**
+
+---
+
+## 🎯 PURPOSE
+
+Ye file project ke **sabhi features** ko **detail me samjhane** ke liye banayi gayi hai:
+
+✔ Har feature kaise kaam karta hai  
+✔ Kis file me kya code likha hai  
+✔ Features kaise aapas me connect hain  
+✔ Problem aaye to kaha fix kare  
+✔ Debug kaise kare  
+✔ ChatGPT se help kaise lein  
+
+---
+
+# 🔐 1. AUTHENTICATION SYSTEM (LOGIN / SIGNUP)
+
+## 📁 Files Involved:
+
+**Frontend:**
+- `src/pages/Login.tsx` - Student login UI
+- `src/pages/AdminLogin.tsx` - Admin login UI
+- `src/pages/Signup.tsx` - Student signup form
+- `src/components/auth/LoginForm.tsx` - Reusable login form component
+
+**Backend:**
+- `src/db/api.ts` - Login/Signup API calls
+- `supabase/functions/auth/login.ts` - Backend authentication logic
+- `supabase/functions/auth/signup.ts` - User registration logic
+
+**Database Tables:**
+- `users` - Main user table
+- `student_profiles` - Additional student info
+- `sessions` - Active user sessions
+
+## ⚙️ Kaise Kaam Karta Hai:
+
+### **Student Login Flow:**
+
+1. **Login Methods:**
+   - Mobile + OTP (SMS verification)
+   - Mobile + Password
+   - Name + Password (old system support)
+
+2. **Process:**
+   ```
+   Student enters credentials
+   → Frontend validates input
+   → API call to `loginUser()` in api.ts
+   → Supabase Auth verifies credentials
+   → Session token generated
+   → Token saved in localStorage
+   → Redirect to dashboard
+   ```
+
+### **Admin Login Flow:**
+
+1. **Credentials:**
+   - Username: `Trikulavi@123`
+   - Password: `trikul@123`
+
+2. **Process:**
+   ```
+   Admin enters credentials
+   → Frontend validates
+   → API call to `loginAdmin()` in api.ts
+   → Check against hardcoded credentials
+   → Session created
+   → Redirect to admin dashboard
+   ```
+
+### **Signup Flow:**
+
+1. **Form Fields:**
+   - Name (required)
+   - Mobile Number (required, 10 digits)
+   - Password (required, min 8 characters)
+   - Confirm Password (must match)
+   - State (dropdown)
+   - City (text input)
+   - Date of Birth (date picker)
+
+2. **Process:**
+   ```
+   Student fills form
+   → Frontend validation
+   → API call to `signupUser()` in api.ts
+   → Create user in Supabase Auth
+   → Save profile in `student_profiles` table
+   → Auto-login after signup
+   → Redirect to dashboard
+   ```
+
+## 🗄️ Database Structure:
+
+### **users table:**
+```sql
+CREATE TABLE users (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  name TEXT NOT NULL,
+  mobile TEXT UNIQUE,
+  password TEXT, -- hashed
+  role TEXT CHECK (role IN ('admin', 'co-admin', 'student')),
+  created_at TIMESTAMP DEFAULT NOW()
+);
+```
+
+### **student_profiles table:**
+```sql
+CREATE TABLE student_profiles (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  user_id UUID REFERENCES users(id),
+  state TEXT,
+  city TEXT,
+  dob DATE,
+  created_at TIMESTAMP DEFAULT NOW()
+);
+```
+
+### **sessions table:**
+```sql
+CREATE TABLE sessions (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  user_id UUID REFERENCES users(id),
+  token TEXT NOT NULL,
+  expires_at TIMESTAMP,
+  created_at TIMESTAMP DEFAULT NOW()
+);
+```
+
+## ❌ Common Problems & Solutions:
+
+### **Problem 1: Login Fail Ho Raha Hai**
+
+**Symptoms:**
+- "Invalid credentials" error
+- Login button not responding
+- White screen after login
+
+**Solutions:**
+1. Check mobile number format (must be 10 digits)
+2. Verify if user exists in Supabase Auth
+3. Check if password hashing matches
+4. Clear `localStorage` and try again
+5. Check `sessions` table for expired tokens

@@ -1,0 +1,1714 @@
+{
+  "tables_detected": [
+    "profiles",
+    "subjects",
+    "chapters",
+    "topics",
+    "videos",
+    "pdfs",
+    "bookmarks",
+    "progress",
+    "activity_logs",
+    "motivational_content",
+    "doubts",
+    "tests",
+    "test_questions",
+    "test_answers",
+    "test_attempts",
+    "test_assignments",
+    "test_rankings",
+    "co_admin_permissions",
+    "website_settings",
+    "chatbot_messages",
+    "govt_job_categories",
+    "govt_job_items",
+    "daily_current_affairs",
+    "whatsapp_webhook_logs",
+    "social_media_categories",
+    "social_media_links",
+    "live_video_classes_categories",
+    "live_video_classes",
+    "live_class_comments",
+    "live_class_assignments",
+    "live_stream_sessions",
+    "live_stream_viewers",
+    "live_class_notifications",
+    "webrtc_peer_connections",
+    "notifications",
+    "notification_reads",
+    "audit_logs",
+    "website_design_settings",
+    "formula_categories",
+    "formulas",
+    "calculators",
+    "course_categories",
+    "exam_types",
+    "courses",
+    "course_videos",
+    "student_biodata",
+    "course_enrollments",
+    "course_orders",
+    "course_video_progress",
+    "payment_settings",
+    "pricing_subjects",
+    "pricing_pdfs",
+    "transactions",
+    "entitlements",
+    "student_access_overrides"
+  ],
+  
+  "columns_by_table": {
+    "profiles": {
+      "columns": [
+        "id (UUID, PK, FK -> auth.users.id)",
+        "username (TEXT, UNIQUE, NOT NULL)",
+        "email (TEXT)",
+        "phone (TEXT)",
+        "role (ENUM: student|admin|co-admin, DEFAULT student)",
+        "total_learning_time_minutes (INTEGER, DEFAULT 0)",
+        "avatar_url (TEXT)",
+        "created_at (TIMESTAMPTZ)",
+        "updated_at (TIMESTAMPTZ)"
+      ],
+      "primary_key": "id",
+      "foreign_keys": ["id -> auth.users(id) ON DELETE CASCADE"],
+      "unique_constraints": ["username"],
+      "indexes": ["idx_profiles_role", "idx_profiles_email"]
+    },
+    
+    "subjects": {
+      "columns": [
+        "id (UUID, PK)",
+        "title (TEXT, NOT NULL)",
+        "description (TEXT)",
+        "thumbnail_url (TEXT)",
+        "is_enabled (BOOLEAN, DEFAULT true)",
+        "display_order (INTEGER, DEFAULT 0)",
+        "created_at (TIMESTAMPTZ)",
+        "updated_at (TIMESTAMPTZ)"
+      ],
+      "primary_key": "id",
+      "foreign_keys": [],
+      "indexes": ["idx_subjects_display_order", "idx_subjects_is_enabled"]
+    },
+    
+    "chapters": {
+      "columns": [
+        "id (UUID, PK)",
+        "subject_id (UUID, FK, NOT NULL)",
+        "title (TEXT, NOT NULL)",
+        "description (TEXT)",
+        "is_enabled (BOOLEAN, DEFAULT true)",
+        "display_order (INTEGER, DEFAULT 0)",
+        "created_at (TIMESTAMPTZ)",
+        "updated_at (TIMESTAMPTZ)"
+      ],
+      "primary_key": "id",
+      "foreign_keys": ["subject_id -> subjects(id) ON DELETE CASCADE"],
+      "indexes": ["idx_chapters_subject_id", "idx_chapters_display_order"]
+    },
+    
+    "topics": {
+      "columns": [
+        "id (UUID, PK)",
+        "chapter_id (UUID, FK, NOT NULL)",
+        "title (TEXT, NOT NULL)",
+        "description (TEXT)",
+        "is_enabled (BOOLEAN, DEFAULT true)",
+        "display_order (INTEGER, DEFAULT 0)",
+        "created_at (TIMESTAMPTZ)",
+        "updated_at (TIMESTAMPTZ)"
+      ],
+      "primary_key": "id",
+      "foreign_keys": ["chapter_id -> chapters(id) ON DELETE CASCADE"],
+      "indexes": ["idx_topics_chapter_id", "idx_topics_display_order"]
+    },
+    
+    "videos": {
+      "columns": [
+        "id (UUID, PK)",
+        "topic_id (UUID, FK, NOT NULL)",
+        "title (TEXT, NOT NULL)",
+        "youtube_url (TEXT, NOT NULL)",
+        "description (TEXT)",
+        "duration_minutes (INTEGER)",
+        "is_enabled (BOOLEAN, DEFAULT true)",
+        "display_order (INTEGER, DEFAULT 0)",
+        "created_at (TIMESTAMPTZ)",
+        "updated_at (TIMESTAMPTZ)"
+      ],
+      "primary_key": "id",
+      "foreign_keys": ["topic_id -> topics(id) ON DELETE CASCADE"],
+      "indexes": ["idx_videos_topic_id", "idx_videos_display_order"]
+    },
+    
+    "pdfs": {
+      "columns": [
+        "id (UUID, PK)",
+        "topic_id (UUID, FK, NOT NULL)",
+        "title (TEXT, NOT NULL)",
+        "file_url (TEXT, NOT NULL)",
+        "description (TEXT)",
+        "page_count (INTEGER)",
+        "is_enabled (BOOLEAN, DEFAULT true)",
+        "display_order (INTEGER, DEFAULT 0)",
+        "created_at (TIMESTAMPTZ)",
+        "updated_at (TIMESTAMPTZ)"
+      ],
+      "primary_key": "id",
+      "foreign_keys": ["topic_id -> topics(id) ON DELETE CASCADE"],
+      "indexes": ["idx_pdfs_topic_id", "idx_pdfs_display_order"]
+    },
+    
+    "bookmarks": {
+      "columns": [
+        "id (UUID, PK)",
+        "user_id (UUID, FK, NOT NULL)",
+        "topic_id (UUID, FK, NOT NULL)",
+        "created_at (TIMESTAMPTZ)"
+      ],
+      "primary_key": "id",
+      "foreign_keys": [
+        "user_id -> profiles(id) ON DELETE CASCADE",
+        "topic_id -> topics(id) ON DELETE CASCADE"
+      ],
+      "unique_constraints": ["(user_id, topic_id)"],
+      "indexes": ["idx_bookmarks_user_id", "idx_bookmarks_topic_id"]
+    },
+    
+    "progress": {
+      "columns": [
+        "id (UUID, PK)",
+        "user_id (UUID, FK, NOT NULL)",
+        "topic_id (UUID, FK, NOT NULL)",
+        "video_id (UUID, FK)",
+        "pdf_id (UUID, FK)",
+        "is_completed (BOOLEAN, DEFAULT false)",
+        "last_accessed_at (TIMESTAMPTZ)",
+        "created_at (TIMESTAMPTZ)",
+        "updated_at (TIMESTAMPTZ)"
+      ],
+      "primary_key": "id",
+      "foreign_keys": [
+        "user_id -> profiles(id) ON DELETE CASCADE",
+        "topic_id -> topics(id) ON DELETE CASCADE",
+        "video_id -> videos(id) ON DELETE CASCADE",
+        "pdf_id -> pdfs(id) ON DELETE CASCADE"
+      ],
+      "unique_constraints": ["(user_id, topic_id, video_id, pdf_id)"],
+      "indexes": ["idx_progress_user_id", "idx_progress_topic_id"]
+    },
+    
+    "tests": {
+      "columns": [
+        "id (UUID, PK)",
+        "topic_id (UUID, FK)",
+        "title_en (TEXT, NOT NULL)",
+        "title_hi (TEXT)",
+        "description_en (TEXT)",
+        "description_hi (TEXT)",
+        "duration_minutes (INTEGER, NOT NULL)",
+        "passing_score (INTEGER, NOT NULL)",
+        "is_enabled (BOOLEAN, DEFAULT true)",
+        "show_rankings (BOOLEAN, DEFAULT false)",
+        "created_at (TIMESTAMPTZ)",
+        "updated_at (TIMESTAMPTZ)"
+      ],
+      "primary_key": "id",
+      "foreign_keys": ["topic_id -> topics(id) ON DELETE CASCADE"],
+      "indexes": ["idx_tests_topic_id", "idx_tests_is_enabled"]
+    },
+    
+    "test_questions": {
+      "columns": [
+        "id (UUID, PK)",
+        "test_id (UUID, FK, NOT NULL)",
+        "question_text_en (TEXT, NOT NULL)",
+        "question_text_hi (TEXT)",
+        "option_a_en (TEXT, NOT NULL)",
+        "option_a_hi (TEXT)",
+        "option_b_en (TEXT, NOT NULL)",
+        "option_b_hi (TEXT)",
+        "option_c_en (TEXT, NOT NULL)",
+        "option_c_hi (TEXT)",
+        "option_d_en (TEXT, NOT NULL)",
+        "option_d_hi (TEXT)",
+        "correct_answer (CHAR(1), CHECK IN ('A','B','C','D'))",
+        "explanation_en (TEXT)",
+        "explanation_hi (TEXT)",
+        "marks (INTEGER, DEFAULT 1)",
+        "display_order (INTEGER, DEFAULT 0)",
+        "created_at (TIMESTAMPTZ)"
+      ],
+      "primary_key": "id",
+      "foreign_keys": ["test_id -> tests(id) ON DELETE CASCADE"],
+      "indexes": ["idx_test_questions_test_id", "idx_test_questions_display_order"]
+    },
+    
+    "test_attempts": {
+      "columns": [
+        "id (UUID, PK)",
+        "test_id (UUID, FK, NOT NULL)",
+        "user_id (UUID, FK, NOT NULL)",
+        "score (INTEGER, DEFAULT 0)",
+        "total_marks (INTEGER, NOT NULL)",
+        "percentage (NUMERIC(5,2))",
+        "time_taken_minutes (INTEGER)",
+        "is_passed (BOOLEAN, DEFAULT false)",
+        "is_approved (BOOLEAN, DEFAULT false)",
+        "started_at (TIMESTAMPTZ)",
+        "submitted_at (TIMESTAMPTZ)",
+        "created_at (TIMESTAMPTZ)"
+      ],
+      "primary_key": "id",
+      "foreign_keys": [
+        "test_id -> tests(id) ON DELETE CASCADE",
+        "user_id -> profiles(id) ON DELETE CASCADE"
+      ],
+      "indexes": ["idx_test_attempts_test_id", "idx_test_attempts_user_id", "idx_test_attempts_submitted_at"]
+    },
+    
+    "test_answers": {
+      "columns": [
+        "id (UUID, PK)",
+        "attempt_id (UUID, FK, NOT NULL)",
+        "question_id (UUID, FK, NOT NULL)",
+        "selected_answer (CHAR(1), CHECK IN ('A','B','C','D'))",
+        "is_correct (BOOLEAN, DEFAULT false)",
+        "created_at (TIMESTAMPTZ)"
+      ],
+      "primary_key": "id",
+      "foreign_keys": [
+        "attempt_id -> test_attempts(id) ON DELETE CASCADE",
+        "question_id -> test_questions(id) ON DELETE CASCADE"
+      ],
+      "indexes": ["idx_test_answers_attempt_id", "idx_test_answers_question_id"]
+    },
+    
+    "test_rankings": {
+      "columns": [
+        "id (UUID, PK)",
+        "test_id (UUID, FK, NOT NULL)",
+        "user_id (UUID, FK, NOT NULL)",
+        "attempt_id (UUID, FK, NOT NULL)",
+        "rank (INTEGER, NOT NULL)",
+        "score (INTEGER, NOT NULL)",
+        "total_marks (INTEGER, NOT NULL)",
+        "time_taken_minutes (INTEGER)",
+        "created_at (TIMESTAMPTZ)",
+        "updated_at (TIMESTAMPTZ)"
+      ],
+      "primary_key": "id",
+      "foreign_keys": [
+        "test_id -> tests(id) ON DELETE CASCADE",
+        "user_id -> profiles(id) ON DELETE CASCADE",
+        "attempt_id -> test_attempts(id) ON DELETE CASCADE"
+      ],
+      "unique_constraints": ["(test_id, user_id)"],
+      "indexes": ["idx_test_rankings_test_id", "idx_test_rankings_rank"]
+    },
+    
+    "co_admin_permissions": {
+      "columns": [
+        "id (UUID, PK)",
+        "co_admin_id (UUID, FK, UNIQUE, NOT NULL)",
+        "can_manage_subjects (BOOLEAN, DEFAULT false)",
+        "can_manage_chapters (BOOLEAN, DEFAULT false)",
+        "can_manage_topics (BOOLEAN, DEFAULT false)",
+        "can_manage_videos (BOOLEAN, DEFAULT false)",
+        "can_manage_pdfs (BOOLEAN, DEFAULT false)",
+        "can_manage_tests (BOOLEAN, DEFAULT false)",
+        "can_view_users (BOOLEAN, DEFAULT false)",
+        "can_view_doubts (BOOLEAN, DEFAULT false)",
+        "can_answer_doubts (BOOLEAN, DEFAULT false)",
+        "can_manage_jobs (BOOLEAN, DEFAULT false)",
+        "can_manage_current_affairs (BOOLEAN, DEFAULT false)",
+        "can_manage_social_links (BOOLEAN, DEFAULT false)",
+        "can_manage_live_classes (BOOLEAN, DEFAULT false)",
+        "can_manage_notifications (BOOLEAN, DEFAULT false)",
+        "can_manage_formula_hub (BOOLEAN, DEFAULT false)",
+        "created_at (TIMESTAMPTZ)",
+        "updated_at (TIMESTAMPTZ)"
+      ],
+      "primary_key": "id",
+      "foreign_keys": ["co_admin_id -> profiles(id) ON DELETE CASCADE"],
+      "unique_constraints": ["co_admin_id"],
+      "indexes": ["idx_co_admin_permissions_co_admin_id"]
+    },
+    
+    "courses": {
+      "columns": [
+        "id (UUID, PK)",
+        "title (TEXT, NOT NULL)",
+        "description (TEXT)",
+        "category_id (UUID, FK)",
+        "exam_type_id (UUID, FK)",
+        "thumbnail_url (TEXT)",
+        "course_type (TEXT, CHECK IN ('free','paid'), NOT NULL)",
+        "payment_enabled (BOOLEAN, DEFAULT false)",
+        "original_price (NUMERIC(10,2), DEFAULT 0)",
+        "discount_type (TEXT, CHECK IN ('flat','percentage','none'))",
+        "discount_value (NUMERIC(10,2), DEFAULT 0)",
+        "final_price (NUMERIC(10,2), DEFAULT 0)",
+        "is_enabled (BOOLEAN, DEFAULT true)",
+        "total_videos (INTEGER, DEFAULT 0)",
+        "total_duration (INTEGER, DEFAULT 0)",
+        "created_by (UUID, FK)",
+        "created_at (TIMESTAMPTZ)",
+        "updated_at (TIMESTAMPTZ)"
+      ],
+      "primary_key": "id",
+      "foreign_keys": [
+        "category_id -> course_categories(id) ON DELETE CASCADE",
+        "exam_type_id -> exam_types(id) ON DELETE CASCADE",
+        "created_by -> auth.users(id)"
+      ],
+      "indexes": ["idx_courses_category_id", "idx_courses_exam_type_id", "idx_courses_is_enabled"]
+    },
+    
+    "course_enrollments": {
+      "columns": [
+        "id (UUID, PK)",
+        "user_id (UUID, FK, NOT NULL)",
+        "course_id (UUID, FK, NOT NULL)",
+        "enrollment_type (TEXT, CHECK IN ('free','paid'), NOT NULL)",
+        "payment_status (TEXT, CHECK IN ('pending','completed','failed'))",
+        "amount_paid (NUMERIC(10,2), DEFAULT 0)",
+        "stripe_session_id (TEXT)",
+        "stripe_payment_intent_id (TEXT)",
+        "enrolled_at (TIMESTAMPTZ)",
+        "expires_at (TIMESTAMPTZ)",
+        "is_active (BOOLEAN, DEFAULT true)",
+        "created_at (TIMESTAMPTZ)",
+        "updated_at (TIMESTAMPTZ)"
+      ],
+      "primary_key": "id",
+      "foreign_keys": [
+        "user_id -> auth.users(id) ON DELETE CASCADE",
+        "course_id -> courses(id) ON DELETE CASCADE"
+      ],
+      "unique_constraints": ["(user_id, course_id)"],
+      "indexes": ["idx_enrollments_user", "idx_enrollments_course", "idx_enrollments_is_active"]
+    },
+    
+    "live_video_classes": {
+      "columns": [
+        "id (UUID, PK)",
+        "category_id (UUID, FK)",
+        "title (TEXT, NOT NULL)",
+        "description (TEXT)",
+        "video_url (TEXT)",
+        "recorded_video_url (TEXT)",
+        "is_live (BOOLEAN, DEFAULT false)",
+        "is_recorded (BOOLEAN, DEFAULT false)",
+        "save_recording (BOOLEAN, DEFAULT false)",
+        "is_paid (BOOLEAN, DEFAULT false)",
+        "price (NUMERIC(10,2), DEFAULT 0)",
+        "scheduled_at (TIMESTAMPTZ)",
+        "started_at (TIMESTAMPTZ)",
+        "ended_at (TIMESTAMPTZ)",
+        "comments_enabled (BOOLEAN, DEFAULT true)",
+        "is_enabled (BOOLEAN, DEFAULT true)",
+        "assigned_to_all (BOOLEAN, DEFAULT true)",
+        "stream_session_id (UUID, FK)",
+        "created_at (TIMESTAMPTZ)",
+        "updated_at (TIMESTAMPTZ)"
+      ],
+      "primary_key": "id",
+      "foreign_keys": [
+        "category_id -> live_video_classes_categories(id) ON DELETE CASCADE",
+        "stream_session_id -> live_stream_sessions(id)"
+      ],
+      "indexes": ["idx_live_classes_category_id", "idx_live_classes_scheduled_at", "idx_live_classes_is_live"]
+    },
+    
+    "live_stream_sessions": {
+      "columns": [
+        "id (UUID, PK)",
+        "live_class_id (UUID, FK, NOT NULL)",
+        "broadcaster_id (UUID, FK, NOT NULL)",
+        "stream_key (TEXT, UNIQUE, NOT NULL)",
+        "status (TEXT, CHECK IN ('preparing','live','ended','error'), DEFAULT 'preparing')",
+        "viewer_count (INTEGER, DEFAULT 0)",
+        "started_at (TIMESTAMPTZ)",
+        "ended_at (TIMESTAMPTZ)",
+        "webrtc_config (JSONB)",
+        "created_at (TIMESTAMPTZ)",
+        "updated_at (TIMESTAMPTZ)"
+      ],
+      "primary_key": "id",
+      "foreign_keys": [
+        "live_class_id -> live_video_classes(id) ON DELETE CASCADE",
+        "broadcaster_id -> auth.users(id)"
+      ],
+      "unique_constraints": ["stream_key"],
+      "indexes": ["idx_stream_sessions_live_class_id", "idx_stream_sessions_status"]
+    },
+    
+    "notifications": {
+      "columns": [
+        "id (UUID, PK)",
+        "title (TEXT, NOT NULL)",
+        "message (TEXT, NOT NULL)",
+        "type (TEXT, NOT NULL)",
+        "is_enabled (BOOLEAN, DEFAULT true)",
+        "scheduled_at (TIMESTAMPTZ)",
+        "created_by (UUID, FK)",
+        "created_at (TIMESTAMPTZ)",
+        "updated_at (TIMESTAMPTZ)"
+      ],
+      "primary_key": "id",
+      "foreign_keys": ["created_by -> auth.users(id)"],
+      "indexes": ["idx_notifications_created_at", "idx_notifications_is_enabled"]
+    },
+    
+    "formula_categories": {
+      "columns": [
+        "id (UUID, PK)",
+        "name (TEXT, NOT NULL)",
+        "name_hindi (TEXT)",
+        "description (TEXT)",
+        "display_order (INTEGER, DEFAULT 0)",
+        "is_enabled (BOOLEAN, DEFAULT true)",
+        "created_by (UUID, FK)",
+        "created_at (TIMESTAMPTZ)",
+        "updated_at (TIMESTAMPTZ)"
+      ],
+      "primary_key": "id",
+      "foreign_keys": ["created_by -> auth.users(id)"],
+      "indexes": ["idx_formula_categories_display_order"]
+    },
+    
+    "formulas": {
+      "columns": [
+        "id (UUID, PK)",
+        "category_id (UUID, FK, NOT NULL)",
+        "title (TEXT, NOT NULL)",
+        "title_hindi (TEXT)",
+        "content (TEXT, NOT NULL)",
+        "content_hindi (TEXT)",
+        "explanation (TEXT)",
+        "explanation_hindi (TEXT)",
+        "image_url (TEXT)",
+        "display_order (INTEGER, DEFAULT 0)",
+        "is_enabled (BOOLEAN, DEFAULT true)",
+        "created_by (UUID, FK)",
+        "created_at (TIMESTAMPTZ)",
+        "updated_at (TIMESTAMPTZ)"
+      ],
+      "primary_key": "id",
+      "foreign_keys": [
+        "category_id -> formula_categories(id) ON DELETE CASCADE",
+        "created_by -> auth.users(id)"
+      ],
+      "indexes": ["idx_formulas_category_id", "idx_formulas_display_order"]
+    },
+    
+    "calculators": {
+      "columns": [
+        "id (UUID, PK)",
+        "category_id (UUID, FK, NOT NULL)",
+        "name (TEXT, NOT NULL)",
+        "name_hindi (TEXT)",
+        "description (TEXT)",
+        "calculator_type (TEXT, CHECK IN ('simple','scientific','custom'), NOT NULL)",
+        "input_fields (JSONB, NOT NULL)",
+        "formula_logic (TEXT)",
+        "is_enabled (BOOLEAN, DEFAULT true)",
+        "allow_in_tests (BOOLEAN, DEFAULT false)",
+        "display_order (INTEGER, DEFAULT 0)",
+        "created_by (UUID, FK)",
+        "created_at (TIMESTAMPTZ)",
+        "updated_at (TIMESTAMPTZ)"
+      ],
+      "primary_key": "id",
+      "foreign_keys": [
+        "category_id -> formula_categories(id) ON DELETE CASCADE",
+        "created_by -> auth.users(id)"
+      ],
+      "indexes": ["idx_calculators_category_id", "idx_calculators_display_order"]
+    }
+  },
+  
+  "relationships_detected": [
+    {
+      "type": "one_to_many",
+      "parent": "subjects",
+      "child": "chapters",
+      "foreign_key": "subject_id",
+      "cascade": "DELETE CASCADE"
+    },
+    {
+      "type": "one_to_many",
+      "parent": "chapters",
+      "child": "topics",
+      "foreign_key": "chapter_id",
+      "cascade": "DELETE CASCADE"
+    },
+    {
+      "type": "one_to_many",
+      "parent": "topics",
+      "child": "videos",
+      "foreign_key": "topic_id",
+      "cascade": "DELETE CASCADE"
+    },
+    {
+      "type": "one_to_many",
+      "parent": "topics",
+      "child": "pdfs",
+      "foreign_key": "topic_id",
+      "cascade": "DELETE CASCADE"
+    },
+    {
+      "type": "one_to_many",
+      "parent": "topics",
+      "child": "tests",
+      "foreign_key": "topic_id",
+      "cascade": "DELETE CASCADE"
+    },
+    {
+      "type": "one_to_many",
+      "parent": "tests",
+      "child": "test_questions",
+      "foreign_key": "test_id",
+      "cascade": "DELETE CASCADE"
+    },
+    {
+      "type": "one_to_many",
+      "parent": "tests",
+      "child": "test_attempts",
+      "foreign_key": "test_id",
+      "cascade": "DELETE CASCADE"
+    },
+    {
+      "type": "one_to_many",
+      "parent": "test_attempts",
+      "child": "test_answers",
+      "foreign_key": "attempt_id",
+      "cascade": "DELETE CASCADE"
+    },
+    {
+      "type": "one_to_many",
+      "parent": "profiles",
+      "child": "bookmarks",
+      "foreign_key": "user_id",
+      "cascade": "DELETE CASCADE"
+    },
+    {
+      "type": "one_to_many",
+      "parent": "profiles",
+      "child": "progress",
+      "foreign_key": "user_id",
+      "cascade": "DELETE CASCADE"
+    },
+    {
+      "type": "one_to_many",
+      "parent": "profiles",
+      "child": "test_attempts",
+      "foreign_key": "user_id",
+      "cascade": "DELETE CASCADE"
+    },
+    {
+      "type": "one_to_one",
+      "parent": "profiles",
+      "child": "co_admin_permissions",
+      "foreign_key": "co_admin_id",
+      "cascade": "DELETE CASCADE",
+      "unique": true
+    },
+    {
+      "type": "one_to_many",
+      "parent": "course_categories",
+      "child": "courses",
+      "foreign_key": "category_id",
+      "cascade": "DELETE CASCADE"
+    },
+    {
+      "type": "one_to_many",
+      "parent": "exam_types",
+      "child": "courses",
+      "foreign_key": "exam_type_id",
+      "cascade": "DELETE CASCADE"
+    },
+    {
+      "type": "one_to_many",
+      "parent": "courses",
+      "child": "course_videos",
+      "foreign_key": "course_id",
+      "cascade": "DELETE CASCADE"
+    },
+    {
+      "type": "one_to_many",
+      "parent": "courses",
+      "child": "course_enrollments",
+      "foreign_key": "course_id",
+      "cascade": "DELETE CASCADE"
+    },
+    {
+      "type": "one_to_many",
+      "parent": "live_video_classes_categories",
+      "child": "live_video_classes",
+      "foreign_key": "category_id",
+      "cascade": "DELETE CASCADE"
+    },
+    {
+      "type": "one_to_many",
+      "parent": "live_video_classes",
+      "child": "live_stream_sessions",
+      "foreign_key": "live_class_id",
+      "cascade": "DELETE CASCADE"
+    },
+    {
+      "type": "one_to_many",
+      "parent": "formula_categories",
+      "child": "formulas",
+      "foreign_key": "category_id",
+      "cascade": "DELETE CASCADE"
+    },
+    {
+      "type": "one_to_many",
+      "parent": "formula_categories",
+      "child": "calculators",
+      "foreign_key": "category_id",
+      "cascade": "DELETE CASCADE"
+    }
+  ],
+  
+  "many_to_many_relations": [
+    {
+      "entity_a": "profiles (students)",
+      "entity_b": "topics",
+      "junction_table": "bookmarks",
+      "description": "Students can bookmark multiple topics, topics can be bookmarked by multiple students"
+    },
+    {
+      "entity_a": "profiles (students)",
+      "entity_b": "tests",
+      "junction_table": "test_assignments",
+      "description": "Students can be assigned multiple tests, tests can be assigned to multiple students"
+    },
+    {
+      "entity_a": "profiles (students)",
+      "entity_b": "live_video_classes",
+      "junction_table": "live_class_assignments",
+      "description": "Students can be assigned to multiple live classes, live classes can have multiple assigned students"
+    },
+    {
+      "entity_a": "profiles (students)",
+      "entity_b": "courses",
+      "junction_table": "course_enrollments",
+      "description": "Students can enroll in multiple courses, courses can have multiple enrolled students"
+    },
+    {
+      "entity_a": "profiles (students)",
+      "entity_b": "notifications",
+      "junction_table": "notification_reads",
+      "description": "Students can read multiple notifications, notifications can be read by multiple students"
+    }
+  ],
+  
+  "roles_detected": [
+    {
+      "role_name": "admin",
+      "description": "Full system administrator with unrestricted access",
+      "capabilities": [
+        "Full CRUD on all tables",
+        "Create co-admin accounts",
+        "Manage all content (subjects, chapters, topics, videos, PDFs)",
+        "Manage tests and questions",
+        "View and manage all users",
+        "Manage doubts and provide answers",
+        "Manage payment settings",
+        "Manage live classes and streaming",
+        "Manage notifications",
+        "Access all analytics and reports",
+        "Manage formula hub",
+        "Manage course system",
+        "Cannot be deleted (protected by trigger)"
+      ],
+      "check_method": "profile.role === 'admin' OR is_admin(auth.uid())",
+      "rls_function": "is_admin(auth.uid())"
+    },
+    {
+      "role_name": "co-admin",
+      "description": "Limited administrator with permission-based access",
+      "capabilities": [
+        "Permission-based content management",
+        "Can manage subjects (if can_manage_subjects = true)",
+        "Can manage chapters (if can_manage_chapters = true)",
+        "Can manage topics (if can_manage_topics = true)",
+        "Can manage videos (if can_manage_videos = true)",
+        "Can manage PDFs (if can_manage_pdfs = true)",
+        "Can manage tests (if can_manage_tests = true)",
+        "Can view users (if can_view_users = true)",
+        "Can view doubts (if can_view_doubts = true)",
+        "Can answer doubts (if can_answer_doubts = true)",
+        "Can manage jobs (if can_manage_jobs = true)",
+        "Can manage current affairs (if can_manage_current_affairs = true)",
+        "Can manage social links (if can_manage_social_links = true)",
+        "Can manage live classes (if can_manage_live_classes = true)",
+        "Can manage notifications (if can_manage_notifications = true)",
+        "Can manage formula hub (if can_manage_formula_hub = true)",
+        "Cannot create other co-admins",
+        "Cannot access payment settings",
+        "Cannot delete admin account"
+      ],
+      "check_method": "profile.role === 'co-admin' AND profile.permissions?.can_manage_X",
+      "permissions_table": "co_admin_permissions"
+    },
+    {
+      "role_name": "student",
+      "description": "End user with read-only access to enrolled content",
+      "capabilities": [
+        "View enabled subjects, chapters, topics",
+        "Watch videos (with protection)",
+        "View PDFs (with protection and enrollment check)",
+        "Take assigned tests",
+        "View test results and rankings",
+        "Bookmark topics",
+        "Track learning progress",
+        "Ask doubts",
+        "View current affairs",
+        "View government jobs",
+        "View social media links",
+        "Join live classes (if assigned or paid)",
+        "View notifications",
+        "Access formula hub (read-only)",
+        "Enroll in courses",
+        "View enrolled course content",
+        "Cannot modify any content",
+        "Cannot access admin features"
+      ],
+      "check_method": "profile.role === 'student'",
+      "data_filtering": "WHERE user_id = auth.uid()"
+    }
+  ],
+  
+  "route_protection_logic": [
+    {
+      "protection_type": "Client-side route guard",
+      "implementation": "App.tsx with AuthContext",
+      "logic": [
+        "Check if user is authenticated via supabase.auth.getSession()",
+        "Fetch user profile from profiles table",
+        "Redirect unauthenticated users to /login",
+        "Redirect admin/co-admin to /admin routes",
+        "Redirect students to /student routes",
+        "Prevent role-based route access (admin cannot access /student, student cannot access /admin)"
+      ],
+      "files": [
+        "src/App.tsx",
+        "src/contexts/AuthContext.tsx",
+        "src/routes.tsx"
+      ]
+    },
+    {
+      "protection_type": "Database-level RLS policies",
+      "implementation": "Row Level Security on all tables",
+      "logic": [
+        "All tables have RLS enabled",
+        "Policies check auth.uid() against user_id or role",
+        "Admin bypass: is_admin(auth.uid()) grants full access",
+        "Co-admin: Permission-based policies",
+        "Student: Can only access own data (WHERE user_id = auth.uid())",
+        "Content visibility: is_enabled = true OR is_admin(auth.uid())"
+      ],
+      "helper_functions": [
+        "is_admin(uid UUID) RETURNS BOOLEAN",
+        "is_full_admin(uid UUID) RETURNS BOOLEAN",
+        "can_manage_live_classes(uid UUID) RETURNS BOOLEAN",
+        "check_pdf_access(user_id UUID) RETURNS BOOLEAN"
+      ]
+    },
+    {
+      "protection_type": "Storage bucket policies",
+      "implementation": "RLS on storage.objects",
+      "buckets": [
+        {
+          "bucket": "pdfs",
+          "access": "Private",
+          "select_policy": "Enrolled students, admins, co-admins only",
+          "insert_policy": "Admins and co-admins only",
+          "update_policy": "Admins and co-admins only",
+          "delete_policy": "Admins and co-admins only"
+        },
+        {
+          "bucket": "avatars",
+          "access": "Public read",
+          "select_policy": "Authenticated users",
+          "insert_policy": "Own user_id only",
+          "update_policy": "Own user_id only",
+          "delete_policy": "Own user_id only"
+        },
+        {
+          "bucket": "course_media",
+          "access": "Public read",
+          "select_policy": "Anyone",
+          "insert_policy": "Admins and co-admins only"
+        },
+        {
+          "bucket": "app-915j0x0mrvup_content_images",
+          "access": "Public",
+          "select_policy": "Anyone",
+          "insert_policy": "Admins only"
+        },
+        {
+          "bucket": "app-915j0x0mrvup_current_affairs_images",
+          "access": "Public",
+          "select_policy": "Anyone",
+          "insert_policy": "Admins and co-admins with permission"
+        },
+        {
+          "bucket": "app-915j0x0mrvup_live_class_videos",
+          "access": "Public",
+          "select_policy": "Anyone",
+          "insert_policy": "Admins and co-admins with permission"
+        }
+      ]
+    },
+    {
+      "protection_type": "Edge Functions",
+      "implementation": "Supabase Edge Functions with auth checks",
+      "functions": [
+        {
+          "name": "create-coadmin",
+          "auth_required": true,
+          "role_required": "admin",
+          "description": "Creates co-admin account with permissions"
+        },
+        {
+          "name": "serve-pdf",
+          "auth_required": true,
+          "enrollment_check": true,
+          "description": "Serves PDFs with inline headers after enrollment verification"
+        },
+        {
+          "name": "create_course_checkout",
+          "auth_required": true,
+          "description": "Creates Stripe checkout session for course purchase"
+        },
+        {
+          "name": "verify_course_payment",
+          "auth_required": true,
+          "description": "Verifies Stripe payment and creates enrollment"
+        },
+        {
+          "name": "whatsapp-webhook",
+          "auth_required": false,
+          "description": "Receives WhatsApp messages for current affairs posting"
+        }
+      ]
+    }
+  ],
+  
+  "feature_modules_detected": [
+    {
+      "module": "Content Management System (Legacy)",
+      "tables": ["subjects", "chapters", "topics", "videos", "pdfs"],
+      "description": "Hierarchical content structure: Subjects → Chapters → Topics → Videos/PDFs",
+      "features": [
+        "CRUD operations for all content levels",
+        "Display order management",
+        "Enable/disable toggle",
+        "Thumbnail support for subjects",
+        "YouTube URL integration for videos",
+        "PDF file storage in Supabase Storage"
+      ],
+      "access_control": "Admin and co-admin (with permissions) can manage, students can view enabled content"
+    },
+    {
+      "module": "Course Management System (New)",
+      "tables": ["course_categories", "exam_types", "courses", "course_videos", "course_enrollments", "course_orders", "student_biodata", "course_video_progress"],
+      "description": "Separate course system with payment integration",
+      "features": [
+        "Course categorization by category and exam type",
+        "Free and paid courses",
+        "Pricing with discount support (flat/percentage)",
+        "Student biodata collection",
+        "Stripe payment integration",
+        "Enrollment tracking",
+        "Video progress tracking",
+        "Order management",
+        "Revenue analytics"
+      ],
+      "access_control": "Enrollment-based access, payment verification required for paid courses"
+    },
+    {
+      "module": "Test & Assessment System",
+      "tables": ["tests", "test_questions", "test_attempts", "test_answers", "test_assignments", "test_rankings"],
+      "description": "Comprehensive testing system with bilingual support",
+      "features": [
+        "Bilingual questions (English/Hindi)",
+        "Multiple choice questions (A/B/C/D)",
+        "Timed tests with duration tracking",
+        "Passing score configuration",
+        "Test assignments to specific students",
+        "Automatic grading",
+        "Test approval workflow",
+        "Ranking system (by score and time)",
+        "Explanation support for answers",
+        "Test result analytics"
+      ],
+      "access_control": "Admin creates tests, students take assigned tests, rankings visible if enabled"
+    },
+    {
+      "module": "Live Streaming & Classes",
+      "tables": ["live_video_classes_categories", "live_video_classes", "live_stream_sessions", "live_stream_viewers", "live_class_comments", "live_class_assignments", "live_class_notifications", "webrtc_peer_connections"],
+      "description": "Real-time live streaming with WebRTC support",
+      "features": [
+        "Live class scheduling",
+        "WebRTC-based streaming",
+        "Viewer tracking",
+        "Recording support",
+        "Free and paid classes",
+        "Student assignment",
+        "Real-time comments",
+        "Automatic notifications on go-live",
+        "Peer connection management",
+        "Stream session management"
+      ],
+      "access_control": "Admin broadcasts, assigned or paid students can view, comments can be enabled/disabled"
+    },
+    {
+      "module": "User Progress & Bookmarks",
+      "tables": ["bookmarks", "progress", "activity_logs"],
+      "description": "Track student learning progress and bookmarks",
+      "features": [
+        "Bookmark topics",
+        "Track video/PDF access",
+        "Mark topics as completed",
+        "Last accessed timestamp",
+        "Activity logging (action, resource, metadata)",
+        "Learning time tracking"
+      ],
+      "access_control": "Students can only access own bookmarks and progress"
+    },
+    {
+      "module": "Doubts & Q&A System",
+      "tables": ["doubts"],
+      "description": "Student doubt submission and admin/co-admin resolution",
+      "features": [
+        "Submit doubts with subject and topic",
+        "Status tracking (pending/answered/closed)",
+        "Admin/co-admin can answer",
+        "Answer timestamp tracking",
+        "Session-based student identification"
+      ],
+      "access_control": "Students submit doubts, admin/co-admin with permission can view and answer"
+    },
+    {
+      "module": "Government Jobs Module",
+      "tables": ["govt_job_categories", "govt_job_items"],
+      "description": "Government job listings with categories",
+      "features": [
+        "Bilingual categories (Hindi/English)",
+        "Bilingual job titles",
+        "Official link to job posting",
+        "Publish date tracking",
+        "Category-wise organization"
+      ],
+      "access_control": "Admin/co-admin with permission can manage, students can view"
+    },
+    {
+      "module": "Current Affairs Module",
+      "tables": ["daily_current_affairs", "whatsapp_webhook_logs"],
+      "description": "Daily current affairs with WhatsApp integration",
+      "features": [
+        "Daily posts with title and content",
+        "Multiple image support",
+        "WhatsApp webhook integration",
+        "Posted by tracking",
+        "Enable/disable toggle",
+        "Image storage in Supabase Storage"
+      ],
+      "access_control": "Admin/co-admin with permission can manage, students can view, WhatsApp webhook can create"
+    },
+    {
+      "module": "Social Media Links",
+      "tables": ["social_media_categories", "social_media_links"],
+      "description": "Categorized social media links",
+      "features": [
+        "Category-based organization",
+        "Icon support for categories",
+        "Link title, URL, description",
+        "Display order management",
+        "Enable/disable toggle"
+      ],
+      "access_control": "Admin/co-admin with permission can manage, students can view"
+    },
+    {
+      "module": "Notification System",
+      "tables": ["notifications", "notification_reads"],
+      "description": "System-wide notification management",
+      "features": [
+        "Create notifications with title and message",
+        "Notification types",
+        "Scheduled notifications",
+        "Enable/disable toggle",
+        "Read status tracking per user",
+        "Bulk send to all students",
+        "Mark all as read functionality"
+      ],
+      "access_control": "Admin/co-admin with permission can create, students can view and mark as read"
+    },
+    {
+      "module": "Formula Hub & Calculator",
+      "tables": ["formula_categories", "formulas", "calculators"],
+      "description": "Formula reference and calculator tools",
+      "features": [
+        "Bilingual formula categories",
+        "Bilingual formula content",
+        "Formula explanations",
+        "Image support for formulas",
+        "Three calculator types (simple/scientific/custom)",
+        "Custom formula logic with JavaScript expressions",
+        "Allow calculators in tests",
+        "Dynamic input fields"
+      ],
+      "access_control": "Admin/co-admin with permission can manage, students can view and use"
+    },
+    {
+      "module": "Co-Admin Management",
+      "tables": ["co_admin_permissions"],
+      "description": "Granular permission system for co-admins",
+      "features": [
+        "16 permission flags",
+        "Permission-based access control",
+        "Created by admin only",
+        "One-to-one relationship with profile",
+        "Cascade delete on profile deletion"
+      ],
+      "access_control": "Only admin can create/modify co-admin permissions"
+    },
+    {
+      "module": "Website Customization",
+      "tables": ["website_settings", "website_design_settings"],
+      "description": "Global website settings and design customization",
+      "features": [
+        "Key-value settings storage",
+        "Font family selection (Google Fonts)",
+        "Font size, color, weight, style",
+        "Custom greeting message",
+        "Real-time date/time display"
+      ],
+      "access_control": "Admin only"
+    },
+    {
+      "module": "Payment & Subscription System",
+      "tables": ["payment_settings", "pricing_subjects", "pricing_pdfs", "transactions", "entitlements", "student_access_overrides"],
+      "description": "Payment processing and access control",
+      "features": [
+        "Stripe integration",
+        "Subject-level pricing",
+        "PDF-level pricing",
+        "Transaction tracking",
+        "Entitlement management",
+        "Manual access overrides",
+        "Course payment integration"
+      ],
+      "access_control": "Admin manages settings, students make purchases, system tracks entitlements"
+    },
+    {
+      "module": "Audit & Security",
+      "tables": ["audit_logs", "activity_logs"],
+      "description": "Security monitoring and audit trail",
+      "features": [
+        "Admin action logging",
+        "User activity tracking",
+        "IP address logging",
+        "User agent tracking",
+        "Metadata storage (JSONB)",
+        "Protected admin account (cannot be deleted)",
+        "Permanent admin (avisekh_sir)"
+      ],
+      "access_control": "System-level logging, admin can view"
+    }
+  ],
+  
+  "storage_buckets_detected": [
+    {
+      "bucket_name": "pdfs",
+      "public": false,
+      "file_types": ["application/pdf"],
+      "size_limit": "50MB",
+      "usage": "Store PDF study materials",
+      "access_control": "Enrolled students, admins, co-admins",
+      "security": "Signed URLs with 1-hour expiry, enrollment verification"
+    },
+    {
+      "bucket_name": "avatars",
+      "public": false,
+      "file_types": ["image/*"],
+      "size_limit": "Not specified",
+      "usage": "User profile avatars",
+      "access_control": "Authenticated users (own avatar only)",
+      "security": "User can only upload/update own avatar"
+    },
+    {
+      "bucket_name": "course_media",
+      "public": true,
+      "file_types": ["Not specified"],
+      "size_limit": "Not specified",
+      "usage": "Course thumbnails and media",
+      "access_control": "Public read, admin/co-admin write",
+      "security": "Public access for course marketing"
+    },
+    {
+      "bucket_name": "app-915j0x0mrvup_content_images",
+      "public": true,
+      "file_types": ["image/*"],
+      "size_limit": "Not specified",
+      "usage": "General content images",
+      "access_control": "Public read, admin write",
+      "security": "Admin-only upload"
+    },
+    {
+      "bucket_name": "app-915j0x0mrvup_current_affairs_images",
+      "public": true,
+      "file_types": ["image/*"],
+      "size_limit": "Not specified",
+      "usage": "Current affairs post images",
+      "access_control": "Public read, admin/co-admin with permission write",
+      "security": "Permission-based upload"
+    },
+    {
+      "bucket_name": "app-915j0x0mrvup_live_class_videos",
+      "public": true,
+      "file_types": ["video/*"],
+      "size_limit": "Not specified",
+      "usage": "Recorded live class videos",
+      "access_control": "Public read, admin/co-admin with permission write",
+      "security": "Permission-based upload"
+    }
+  ],
+  
+  "auth_usage_detected": [
+    {
+      "auth_method": "Email/Password (Admin & Co-Admin)",
+      "implementation": "supabase.auth.signInWithPassword()",
+      "email_format": "{username}@miaoda.com",
+      "description": "Admin and co-admin login with username converted to email"
+    },
+    {
+      "auth_method": "Email/Password (Student)",
+      "implementation": "supabase.auth.signInWithPassword() or signUp()",
+      "email_format": "student_{sanitized_name}@miaoda.com",
+      "description": "Student login creates account if not exists, uses name-based email"
+    },
+    {
+      "auth_method": "Session Management",
+      "implementation": "supabase.auth.getSession()",
+      "description": "Check existing session on app load"
+    },
+    {
+      "auth_method": "Auth State Listener",
+      "implementation": "supabase.auth.onAuthStateChange()",
+      "description": "Listen for auth changes and update user state"
+    },
+    {
+      "auth_method": "Sign Out",
+      "implementation": "supabase.auth.signOut()",
+      "description": "Clear session and redirect to login"
+    },
+    {
+      "auth_method": "Admin User Creation",
+      "implementation": "supabase.auth.admin.createUser()",
+      "description": "Admin creates co-admin accounts with email confirmation"
+    },
+    {
+      "auth_trigger": "on_auth_user_confirmed",
+      "description": "Automatically create profile when user confirms email",
+      "logic": "First user becomes admin, subsequent users become students"
+    }
+  ],
+  
+  "payment_logic_detected": [
+    {
+      "payment_provider": "Stripe",
+      "integration_type": "Checkout Sessions",
+      "edge_functions": [
+        "create_course_checkout",
+        "verify_course_payment"
+      ],
+      "workflow": [
+        "1. Student selects paid course",
+        "2. Student fills biodata form",
+        "3. System creates course_order with status='pending'",
+        "4. Edge function creates Stripe checkout session",
+        "5. Student redirected to Stripe payment page",
+        "6. On success, Stripe redirects to /student/courses/payment-success",
+        "7. verify_course_payment edge function verifies payment",
+        "8. System creates course_enrollment with payment_status='completed'",
+        "9. Student gains access to course content"
+      ],
+      "tables_involved": [
+        "courses (pricing info)",
+        "student_biodata (customer info)",
+        "course_orders (order tracking)",
+        "course_enrollments (access control)",
+        "payment_settings (Stripe keys)"
+      ],
+      "discount_logic": [
+        "Discount types: flat, percentage, none",
+        "Discount applied at checkout",
+        "Final price calculated: original_price - discount",
+        "Discount code stored in student_biodata"
+      ],
+      "access_control": [
+        "Check course_enrollments.is_active = true",
+        "Check course_enrollments.payment_status = 'completed' for paid courses",
+        "Check course_enrollments.expires_at if set",
+        "RLS policies enforce enrollment verification"
+      ]
+    },
+    {
+      "payment_provider": "Legacy Payment System",
+      "tables": [
+        "payment_settings",
+        "pricing_subjects",
+        "pricing_pdfs",
+        "transactions",
+        "entitlements",
+        "student_access_overrides"
+      ],
+      "description": "Older payment system for subject/PDF-level pricing",
+      "status": "Appears to be legacy, course system is newer implementation"
+    }
+  ],
+  
+  "analytics_logic_detected": [
+    {
+      "analytics_type": "Dashboard Statistics",
+      "implementation": "Aggregate queries in api.ts",
+      "metrics": [
+        "Total subjects count",
+        "Total chapters count",
+        "Total topics count",
+        "Total videos count",
+        "Total PDFs count",
+        "Total students count (role='student')",
+        "Completed topics per student",
+        "Bookmarked topics per student"
+      ],
+      "queries": [
+        "SELECT COUNT(*) FROM subjects",
+        "SELECT COUNT(*) FROM chapters",
+        "SELECT COUNT(*) FROM topics",
+        "SELECT COUNT(*) FROM videos",
+        "SELECT COUNT(*) FROM pdfs",
+        "SELECT COUNT(*) FROM profiles WHERE role='student'",
+        "SELECT COUNT(*) FROM progress WHERE user_id=X AND is_completed=true",
+        "SELECT COUNT(*) FROM bookmarks WHERE user_id=X"
+      ]
+    },
+    {
+      "analytics_type": "Course Revenue Analytics",
+      "implementation": "RPC functions and queries",
+      "rpc_functions": [
+        "get_course_revenue(course_id UUID)",
+        "get_total_course_revenue()"
+      ],
+      "metrics": [
+        "Total revenue per course",
+        "Total enrollments per course",
+        "Average order value",
+        "Discount usage statistics",
+        "Payment status breakdown",
+        "Revenue over time"
+      ],
+      "tables": [
+        "course_orders (order_amount, discount_applied, final_amount)",
+        "course_enrollments (enrollment_type, payment_status)",
+        "courses (pricing info)"
+      ]
+    },
+    {
+      "analytics_type": "Test Performance Analytics",
+      "implementation": "Queries on test_attempts and test_rankings",
+      "metrics": [
+        "Test completion rate",
+        "Average score per test",
+        "Pass/fail rate",
+        "Time taken statistics",
+        "Student rankings",
+        "Question-level analytics (correct/incorrect)"
+      ],
+      "tables": [
+        "test_attempts (score, percentage, is_passed, time_taken_minutes)",
+        "test_rankings (rank, score)",
+        "test_answers (is_correct)"
+      ]
+    },
+    {
+      "analytics_type": "Live Class Analytics",
+      "implementation": "Queries on live_stream_sessions and live_stream_viewers",
+      "metrics": [
+        "Viewer count per session",
+        "Total watch time",
+        "Peak concurrent viewers",
+        "Session duration",
+        "Recording availability"
+      ],
+      "tables": [
+        "live_stream_sessions (viewer_count, started_at, ended_at)",
+        "live_stream_viewers (joined_at, left_at, is_active)"
+      ]
+    },
+    {
+      "analytics_type": "User Activity Analytics",
+      "implementation": "activity_logs table",
+      "metrics": [
+        "User actions over time",
+        "Resource access patterns",
+        "IP address tracking",
+        "User agent analysis",
+        "Session duration"
+      ],
+      "tables": [
+        "activity_logs (action, resource_type, resource_id, metadata, created_at)"
+      ]
+    }
+  ],
+  
+  "missing_tables_suspected": [
+    {
+      "table_name": "test_categories",
+      "reason": "Tests are linked to topics, but no category system for organizing tests independently",
+      "suggested_columns": ["id", "name", "description", "display_order", "is_enabled"]
+    },
+    {
+      "table_name": "course_reviews",
+      "reason": "Course system exists but no student review/rating system",
+      "suggested_columns": ["id", "course_id", "user_id", "rating", "review_text", "created_at"]
+    },
+    {
+      "table_name": "course_certificates",
+      "reason": "Course completion tracking exists but no certificate generation",
+      "suggested_columns": ["id", "course_id", "user_id", "certificate_url", "issued_at", "completion_percentage"]
+    },
+    {
+      "table_name": "discussion_forums",
+      "reason": "Doubts system exists but no community discussion forum",
+      "suggested_columns": ["id", "topic_id", "user_id", "title", "content", "created_at"]
+    },
+    {
+      "table_name": "forum_replies",
+      "reason": "If forums exist, need reply system",
+      "suggested_columns": ["id", "forum_id", "user_id", "content", "created_at"]
+    },
+    {
+      "table_name": "study_groups",
+      "reason": "No collaborative learning features detected",
+      "suggested_columns": ["id", "name", "description", "created_by", "created_at"]
+    },
+    {
+      "table_name": "study_group_members",
+      "reason": "Junction table for study groups",
+      "suggested_columns": ["id", "group_id", "user_id", "joined_at"]
+    },
+    {
+      "table_name": "announcements",
+      "reason": "Notifications exist but no system-wide announcements",
+      "suggested_columns": ["id", "title", "content", "priority", "expires_at", "created_at"]
+    },
+    {
+      "table_name": "email_templates",
+      "reason": "No email notification system detected",
+      "suggested_columns": ["id", "template_name", "subject", "body", "variables", "created_at"]
+    },
+    {
+      "table_name": "sms_logs",
+      "reason": "Phone numbers stored but no SMS notification system",
+      "suggested_columns": ["id", "user_id", "phone_number", "message", "status", "sent_at"]
+    }
+  ],
+  
+  "schema_reconstruction": {
+    "tables": [
+      {
+        "table_name": "profiles",
+        "purpose": "User accounts and authentication",
+        "relationships": ["1:1 with auth.users", "1:1 with co_admin_permissions (if co-admin)", "1:N with bookmarks", "1:N with progress", "1:N with test_attempts"],
+        "critical_fields": ["id (PK, FK)", "role (ENUM)", "username (UNIQUE)"],
+        "indexes_needed": ["idx_profiles_role", "idx_profiles_username", "idx_profiles_email"]
+      },
+      {
+        "table_name": "subjects",
+        "purpose": "Top-level content organization",
+        "relationships": ["1:N with chapters"],
+        "critical_fields": ["id (PK)", "title", "is_enabled", "display_order"],
+        "indexes_needed": ["idx_subjects_is_enabled", "idx_subjects_display_order"]
+      },
+      {
+        "table_name": "chapters",
+        "purpose": "Second-level content organization",
+        "relationships": ["N:1 with subjects", "1:N with topics"],
+        "critical_fields": ["id (PK)", "subject_id (FK)", "title", "is_enabled", "display_order"],
+        "indexes_needed": ["idx_chapters_subject_id", "idx_chapters_is_enabled", "idx_chapters_display_order"]
+      },
+      {
+        "table_name": "topics",
+        "purpose": "Third-level content organization",
+        "relationships": ["N:1 with chapters", "1:N with videos", "1:N with pdfs", "1:N with tests"],
+        "critical_fields": ["id (PK)", "chapter_id (FK)", "title", "is_enabled", "display_order"],
+        "indexes_needed": ["idx_topics_chapter_id", "idx_topics_is_enabled", "idx_topics_display_order"]
+      },
+      {
+        "table_name": "videos",
+        "purpose": "Video content storage",
+        "relationships": ["N:1 with topics"],
+        "critical_fields": ["id (PK)", "topic_id (FK)", "youtube_url", "is_enabled"],
+        "indexes_needed": ["idx_videos_topic_id", "idx_videos_is_enabled"]
+      },
+      {
+        "table_name": "pdfs",
+        "purpose": "PDF document storage",
+        "relationships": ["N:1 with topics"],
+        "critical_fields": ["id (PK)", "topic_id (FK)", "file_url", "is_enabled"],
+        "indexes_needed": ["idx_pdfs_topic_id", "idx_pdfs_is_enabled"]
+      },
+      {
+        "table_name": "tests",
+        "purpose": "Assessment creation",
+        "relationships": ["N:1 with topics", "1:N with test_questions", "1:N with test_attempts"],
+        "critical_fields": ["id (PK)", "topic_id (FK)", "duration_minutes", "passing_score", "is_enabled"],
+        "indexes_needed": ["idx_tests_topic_id", "idx_tests_is_enabled"]
+      },
+      {
+        "table_name": "test_questions",
+        "purpose": "Test question bank",
+        "relationships": ["N:1 with tests"],
+        "critical_fields": ["id (PK)", "test_id (FK)", "correct_answer", "marks"],
+        "indexes_needed": ["idx_test_questions_test_id", "idx_test_questions_display_order"]
+      },
+      {
+        "table_name": "test_attempts",
+        "purpose": "Student test submissions",
+        "relationships": ["N:1 with tests", "N:1 with profiles", "1:N with test_answers"],
+        "critical_fields": ["id (PK)", "test_id (FK)", "user_id (FK)", "score", "is_passed", "submitted_at"],
+        "indexes_needed": ["idx_test_attempts_test_id", "idx_test_attempts_user_id", "idx_test_attempts_submitted_at"]
+      },
+      {
+        "table_name": "courses",
+        "purpose": "New course system",
+        "relationships": ["N:1 with course_categories", "N:1 with exam_types", "1:N with course_videos", "1:N with course_enrollments"],
+        "critical_fields": ["id (PK)", "course_type", "payment_enabled", "final_price", "is_enabled"],
+        "indexes_needed": ["idx_courses_category_id", "idx_courses_exam_type_id", "idx_courses_is_enabled", "idx_courses_course_type"]
+      },
+      {
+        "table_name": "course_enrollments",
+        "purpose": "Track student course access",
+        "relationships": ["N:1 with courses", "N:1 with profiles"],
+        "critical_fields": ["id (PK)", "user_id (FK)", "course_id (FK)", "enrollment_type", "payment_status", "is_active"],
+        "indexes_needed": ["idx_enrollments_user", "idx_enrollments_course", "idx_enrollments_is_active", "idx_enrollments_payment_status"],
+        "unique_constraints": ["(user_id, course_id)"]
+      },
+      {
+        "table_name": "live_video_classes",
+        "purpose": "Live streaming classes",
+        "relationships": ["N:1 with live_video_classes_categories", "1:N with live_stream_sessions"],
+        "critical_fields": ["id (PK)", "is_live", "is_paid", "scheduled_at", "is_enabled"],
+        "indexes_needed": ["idx_live_classes_category_id", "idx_live_classes_scheduled_at", "idx_live_classes_is_live"]
+      },
+      {
+        "table_name": "live_stream_sessions",
+        "purpose": "Active streaming sessions",
+        "relationships": ["N:1 with live_video_classes", "1:N with live_stream_viewers"],
+        "critical_fields": ["id (PK)", "live_class_id (FK)", "status", "viewer_count"],
+        "indexes_needed": ["idx_stream_sessions_live_class_id", "idx_stream_sessions_status"]
+      }
+    ],
+    
+    "foreign_keys": [
+      "profiles.id -> auth.users(id) ON DELETE CASCADE",
+      "chapters.subject_id -> subjects(id) ON DELETE CASCADE",
+      "topics.chapter_id -> chapters(id) ON DELETE CASCADE",
+      "videos.topic_id -> topics(id) ON DELETE CASCADE",
+      "pdfs.topic_id -> topics(id) ON DELETE CASCADE",
+      "tests.topic_id -> topics(id) ON DELETE CASCADE",
+      "test_questions.test_id -> tests(id) ON DELETE CASCADE",
+      "test_attempts.test_id -> tests(id) ON DELETE CASCADE",
+      "test_attempts.user_id -> profiles(id) ON DELETE CASCADE",
+      "test_answers.attempt_id -> test_attempts(id) ON DELETE CASCADE",
+      "test_answers.question_id -> test_questions(id) ON DELETE CASCADE",
+      "bookmarks.user_id -> profiles(id) ON DELETE CASCADE",
+      "bookmarks.topic_id -> topics(id) ON DELETE CASCADE",
+      "progress.user_id -> profiles(id) ON DELETE CASCADE",
+      "progress.topic_id -> topics(id) ON DELETE CASCADE",
+      "co_admin_permissions.co_admin_id -> profiles(id) ON DELETE CASCADE",
+      "courses.category_id -> course_categories(id) ON DELETE CASCADE",
+      "courses.exam_type_id -> exam_types(id) ON DELETE CASCADE",
+      "course_videos.course_id -> courses(id) ON DELETE CASCADE",
+      "course_enrollments.user_id -> auth.users(id) ON DELETE CASCADE",
+      "course_enrollments.course_id -> courses(id) ON DELETE CASCADE",
+      "live_video_classes.category_id -> live_video_classes_categories(id) ON DELETE CASCADE",
+      "live_stream_sessions.live_class_id -> live_video_classes(id) ON DELETE CASCADE",
+      "formulas.category_id -> formula_categories(id) ON DELETE CASCADE",
+      "calculators.category_id -> formula_categories(id) ON DELETE CASCADE"
+    ],
+    
+    "indexes_suggested": [
+      "CREATE INDEX idx_profiles_role ON profiles(role)",
+      "CREATE INDEX idx_profiles_email ON profiles(email)",
+      "CREATE INDEX idx_chapters_subject_id ON chapters(subject_id)",
+      "CREATE INDEX idx_chapters_display_order ON chapters(display_order)",
+      "CREATE INDEX idx_topics_chapter_id ON topics(chapter_id)",
+      "CREATE INDEX idx_topics_display_order ON topics(display_order)",
+      "CREATE INDEX idx_videos_topic_id ON videos(topic_id)",
+      "CREATE INDEX idx_pdfs_topic_id ON pdfs(topic_id)",
+      "CREATE INDEX idx_tests_topic_id ON tests(topic_id)",
+      "CREATE INDEX idx_test_questions_test_id ON test_questions(test_id)",
+      "CREATE INDEX idx_test_attempts_test_id ON test_attempts(test_id)",
+      "CREATE INDEX idx_test_attempts_user_id ON test_attempts(user_id)",
+      "CREATE INDEX idx_test_attempts_submitted_at ON test_attempts(submitted_at)",
+      "CREATE INDEX idx_bookmarks_user_id ON bookmarks(user_id)",
+      "CREATE INDEX idx_bookmarks_topic_id ON bookmarks(topic_id)",
+      "CREATE INDEX idx_progress_user_id ON progress(user_id)",
+      "CREATE INDEX idx_progress_topic_id ON progress(topic_id)",
+      "CREATE INDEX idx_activity_logs_user_id ON activity_logs(user_id)",
+      "CREATE INDEX idx_activity_logs_created_at ON activity_logs(created_at)",
+      "CREATE INDEX idx_enrollments_user ON course_enrollments(user_id)",
+      "CREATE INDEX idx_enrollments_course ON course_enrollments(course_id)",
+      "CREATE INDEX idx_enrollments_is_active ON course_enrollments(is_active)",
+      "CREATE INDEX idx_courses_category_id ON courses(category_id)",
+      "CREATE INDEX idx_courses_exam_type_id ON courses(exam_type_id)",
+      "CREATE INDEX idx_live_classes_scheduled_at ON live_video_classes(scheduled_at)",
+      "CREATE INDEX idx_stream_sessions_status ON live_stream_sessions(status)",
+      "CREATE INDEX idx_notifications_created_at ON notifications(created_at)"
+    ]
+  },
+  
+  "security_risks_detected": [
+    {
+      "risk_level": "CRITICAL",
+      "issue": "Permanent admin account protection",
+      "description": "Admin account 'avisekh_sir' is protected from deletion via trigger, but username is hardcoded",
+      "mitigation": "Trigger 'prevent_permanent_admin_deletion' prevents deletion, but consider environment variable for admin username",
+      "status": "MITIGATED"
+    },
+    {
+      "risk_level": "HIGH",
+      "issue": "PDF access control",
+      "description": "PDFs require enrollment verification, but older implementation allowed any authenticated user",
+      "mitigation": "Migration 00030 added enrollment check to storage policies and created check_pdf_access function",
+      "status": "FIXED"
+    },
+    {
+      "risk_level": "MEDIUM",
+      "issue": "Co-admin permission bypass",
+      "description": "Co-admins might access features without proper permission checks if frontend doesn't verify",
+      "mitigation": "RLS policies enforce permissions at database level, but frontend should also check profile.permissions",
+      "status": "PARTIALLY MITIGATED"
+    },
+    {
+      "risk_level": "MEDIUM",
+      "issue": "Student email format predictable",
+      "description": "Student emails follow pattern 'student_{name}@miaoda.com', potentially guessable",
+      "mitigation": "Consider adding random suffix or using UUID-based emails",
+      "status": "NEEDS ATTENTION"
+    },
+    {
+      "risk_level": "LOW",
+      "issue": "Activity logs not encrypted",
+      "description": "activity_logs store IP addresses and user agents in plain text",
+      "mitigation": "Consider hashing or encrypting sensitive fields, or implement data retention policy",
+      "status": "NEEDS ATTENTION"
+    },
+    {
+      "risk_level": "LOW",
+      "issue": "No rate limiting on auth endpoints",
+      "description": "No explicit rate limiting detected on login attempts",
+      "mitigation": "Implement rate limiting on auth endpoints to prevent brute force attacks",
+      "status": "NEEDS ATTENTION"
+    },
+    {
+      "risk_level": "INFO",
+      "issue": "Stripe keys in database",
+      "description": "payment_settings table stores Stripe keys",
+      "mitigation": "Ensure keys are encrypted at rest, consider using Supabase secrets instead",
+      "status": "REVIEW NEEDED"
+    }
+  ],
+  
+  "scalability_risks_detected": [
+    {
+      "risk_level": "HIGH",
+      "issue": "N+1 query problem in content loading",
+      "description": "Loading topics with videos and PDFs may cause N+1 queries",
+      "mitigation": "Use Supabase nested selects: .select('*, videos(*), pdfs(*)')",
+      "status": "NEEDS OPTIMIZATION"
+    },
+    {
+      "risk_level": "HIGH",
+      "issue": "No pagination on test_attempts",
+      "description": "Loading all test attempts for a test could become slow with many students",
+      "mitigation": "Implement cursor-based pagination on test results page",
+      "status": "NEEDS ATTENTION"
+    },
+    {
+      "risk_level": "MEDIUM",
+      "issue": "Activity logs unbounded growth",
+      "description": "activity_logs table will grow indefinitely without cleanup",
+      "mitigation": "Implement data retention policy, archive old logs, or use time-series database",
+      "status": "NEEDS ATTENTION"
+    },
+    {
+      "risk_level": "MEDIUM",
+      "issue": "Live stream viewer tracking",
+      "description": "live_stream_viewers table could grow large with many concurrent viewers",
+      "mitigation": "Implement cleanup job for inactive viewers, consider Redis for real-time tracking",
+      "status": "NEEDS ATTENTION"
+    },
+    {
+      "risk_level": "MEDIUM",
+      "issue": "No caching strategy",
+      "description": "No evidence of caching for frequently accessed data (subjects, chapters)",
+      "mitigation": "Implement Redis or in-memory caching for static content",
+      "status": "NEEDS ATTENTION"
+    },
+    {
+      "risk_level": "LOW",
+      "issue": "Large JSONB fields",
+      "description": "webrtc_config and metadata fields use JSONB, could become large",
+      "mitigation": "Monitor field sizes, consider separate tables for large nested data",
+      "status": "MONITOR"
+    },
+    {
+      "risk_level": "LOW",
+      "issue": "No database connection pooling configuration",
+      "description": "No explicit connection pooling settings detected",
+      "mitigation": "Configure Supabase connection pooling for high concurrency",
+      "status": "REVIEW NEEDED"
+    },
+    {
+      "risk_level": "INFO",
+      "issue": "Multiple storage buckets",
+      "description": "6 storage buckets detected, could complicate management",
+      "mitigation": "Consider consolidating buckets with folder structure",
+      "status": "REVIEW NEEDED"
+    }
+  ],
+  
+  "rpc_functions_detected": [
+    "approve_test_attempt(attempt_id UUID)",
+    "assign_test_to_students(test_id UUID, student_ids UUID[])",
+    "calculate_test_rankings(test_id UUID)",
+    "check_student_access(student_id UUID, resource_type TEXT, resource_id UUID)",
+    "create_coadmin_permissions(co_admin_id UUID)",
+    "create_entitlement_from_transaction(transaction_id UUID)",
+    "delete_coadmin(co_admin_id UUID)",
+    "delete_student_cascade(student_id UUID)",
+    "end_live_stream(session_id UUID)",
+    "get_course_revenue(course_id UUID)",
+    "get_item_pricing(item_type TEXT, item_id UUID)",
+    "get_student_assigned_tests(student_id UUID)",
+    "get_total_course_revenue()",
+    "mark_all_notifications_read(user_id UUID)",
+    "mark_notification_read(notification_id UUID, user_id UUID)",
+    "send_notification_to_all_students(title TEXT, message TEXT, type TEXT)",
+    "start_live_stream(live_class_id UUID, broadcaster_id UUID)",
+    "update_profile_phone(user_id UUID, phone TEXT)"
+  ],
+  
+  "complete_backend_summary": "TRIKOL ACADEMY is a comprehensive EdTech platform built on Supabase with React frontend. The system features dual content management systems: a legacy hierarchical structure (Subjects→Chapters→Topics→Videos/PDFs) and a newer course-based system with payment integration. The platform supports three user roles (admin, co-admin, student) with granular permission controls. Key features include: (1) Content Management: Hierarchical content organization with enable/disable toggles and display ordering. (2) Course System: Separate course management with Stripe payment integration, enrollment tracking, and video progress monitoring. (3) Assessment System: Comprehensive testing with bilingual support (English/Hindi), automatic grading, rankings, and approval workflow. (4) Live Streaming: WebRTC-based live classes with viewer tracking, recording support, and real-time comments. (5) Learning Tools: Formula hub with calculators, government jobs module, current affairs with WhatsApp integration, and social media links. (6) User Features: Bookmarks, progress tracking, doubts Q&A, notifications, and activity logging. (7) Security: Row-level security (RLS) on all tables, enrollment-based PDF access, protected admin account, and comprehensive audit logging. (8) Payment: Stripe integration for course purchases with discount support, biodata collection, and revenue analytics. (9) Analytics: Dashboard statistics, course revenue tracking, test performance metrics, and live class analytics. The database consists of 50+ tables with proper foreign key relationships, cascade deletes, and indexes. Storage uses 6 Supabase buckets for different media types. Authentication uses email/password with role-based routing. The system implements 18+ RPC functions for complex operations. Security is enforced at multiple layers: database RLS policies, storage bucket policies, Edge Functions with auth checks, and client-side route guards. Scalability concerns include potential N+1 queries, unbounded log growth, and lack of caching strategy. The architecture is production-ready with comprehensive features but would benefit from pagination optimization, caching implementation, and data retention policies for long-term scalability."
+}

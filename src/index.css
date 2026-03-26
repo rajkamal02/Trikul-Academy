@@ -1,0 +1,155 @@
+/* stylelint-disable */
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/**
+ * TRIKOL ACADEMY - Global Theme System
+ * 
+ * CRITICAL FIX: Dark Mode Text Contrast
+ * - Light mode: Dark text (#111827) on light background (#ffffff)
+ * - Dark mode: Light text (#f9fafb) on dark background (#1f2937)
+ * - All text elements automatically adjust for proper visibility
+ */
+
+@layer base {
+  :root {
+    /* Light Mode - Default */
+    --bg-primary: #ffffff;
+    --bg-secondary: #f3f4f6;
+    --text-primary: #111827;        /* Dark text for light mode */
+    --text-secondary: #6b7280;
+    --border-color: #e5e7eb;
+    --card-bg: #ffffff;
+    --button-bg: #3b82f6;
+    --button-hover: #2563eb;
+
+    --radius: 0.5rem;
+    --background: 0 0% 100%;
+    --foreground: 222.2 84% 4.9%;   /* Dark foreground for light mode */
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+    --primary: 221.2 83.2% 53.3%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    --accent: 210 40% 96.1%;
+    --accent-foreground: 222.2 47.4% 11.2%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 221.2 83.2% 53.3%;
+    --info: 199 89% 48%;
+
+    --header-bg: 0 0% 100%;
+    --header-foreground: 222.2 84% 4.9%;
+    --sidebar-bg: 0 0% 100%;
+    --sidebar-foreground: 222.2 84% 4.9%;
+    --heading-foreground: 0 0% 0%;
+    --highlight-color: 221.2 83.2% 53.3%;
+    --icon-color: 215.4 16.3% 46.9%;
+    --link-color: 221.2 83.2% 53.3%;
+    --notification-color: 221.2 83.2% 53.3%;
+    --error-color: 0 84.2% 60.2%;
+    --success-color: 142.1 76.2% 36.3%;
+
+    --gradient-primary: linear-gradient(135deg, #3b82f6, #0ea5e9);
+    --gradient-card: linear-gradient(135deg, #ffffff, #f1f5f9);
+    --gradient-background: linear-gradient(180deg, #f1f5f9, #ffffff);
+    --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.08);
+    --shadow-hover: 0 4px 16px rgba(0, 0, 0, 0.12);
+  }
+
+  .dark {
+    /* Dark Mode - Inverted Colors */
+    --bg-primary: #1f2937;
+    --bg-secondary: #111827;
+    --text-primary: #f9fafb;        /* Light text for dark mode */
+    --text-secondary: #d1d5db;
+    --border-color: #374151;
+    --card-bg: #374151;
+    --button-bg: #3b82f6;
+    --button-hover: #2563eb;
+
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;      /* Light foreground for dark mode */
+    --card: 222.2 84% 6.9%;
+    --card-foreground: 210 40% 98%;
+    --popover: 222.2 84% 6.9%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 217.2 91.2% 59.8%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 224.3 76.3% 48%;
+    
+    --header-bg: 222.2 84% 4.9%;
+    --header-foreground: 210 40% 98%;
+    --sidebar-bg: 222.2 84% 4.9%;
+    --sidebar-foreground: 210 40% 98%;
+    --heading-foreground: 0 0% 100%;
+    --highlight-color: 217.2 91.2% 59.8%;
+    --icon-color: 215 20.2% 65.1%;
+    --link-color: 217.2 91.2% 59.8%;
+    --notification-color: 217.2 91.2% 59.8%;
+    --error-color: 0 84.2% 60.2%;
+    --success-color: 142.1 76.2% 36.3%;
+
+    --gradient-primary: linear-gradient(135deg, #3b82f6, #0ea5e9);
+    --gradient-card: linear-gradient(135deg, #0f172a, #1e293b);
+    --gradient-background: linear-gradient(180deg, #020817, #0f172a);
+    --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.3);
+    --shadow-hover: 0 4px 16px rgba(0, 0, 0, 0.4);
+  }
+
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+@layer utilities {
+  .font-handwritten {
+    font-family: 'Caveat', cursive;
+  }
+
+  .gradient-text {
+    background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--info)));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+  
+  .no-select {
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+  }
+  
+  .no-context-menu {
+    -webkit-touch-callout: none;
+  }
+}
